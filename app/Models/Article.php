@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Http\Controllers\SitemapController;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -15,11 +16,27 @@ class Article extends Model
     ];
 
     protected $casts = [
-        'sections'            => 'array',
-        'related_coin_slugs'  => 'array',
-        'published_at'        => 'datetime',
-        'views_count'         => 'integer',
+        'sections' => 'array',
+        'related_coin_slugs' => 'array',
+        'published_at' => 'datetime',
+        'views_count' => 'integer',
     ];
+
+    protected static function booted(): void
+    {
+        static::saved(function (self $article) {
+            // Guarded to status/published_at/slug — not every save: this
+            // model's views_count is incremented on every page view
+            // (ArticleController::show()), which also fires this event.
+            // Busting the sitemap cache on every visit would defeat the
+            // point of caching it. Same pattern as MoneyPage::booted().
+            if ($article->wasRecentlyCreated || $article->wasChanged(['status', 'published_at', 'slug'])) {
+                SitemapController::invalidateCache();
+            }
+        });
+
+        static::deleted(fn () => SitemapController::invalidateCache());
+    }
 
     public function getRouteKeyName(): string
     {

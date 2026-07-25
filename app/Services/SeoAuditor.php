@@ -6,6 +6,7 @@ use App\Models\Article;
 use App\Models\Cryptocurrency;
 use App\Models\MoneyPage;
 use App\Models\NewsPost;
+use App\Services\Support\InternalLinkParser;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -29,20 +30,6 @@ class SeoAuditor
     private const META_DESCRIPTION_MAX = 160;
 
     private const MIN_WORDS = 300;
-
-    // Matches the slug constraint every dynamic content route in
-    // routes/web.php actually enforces (crypto.show, guides.show, ...).
-    private const SLUG_PATTERN = '/^[a-z0-9\-]+$/';
-
-    // Recognizes the app's own internal content URLs inside body HTML, so
-    // "broken internal links" can be checked without any HTTP request.
-    private const INTERNAL_LINK_PATTERNS = [
-        'crypto' => '#^/currencies/([a-z0-9\-]+)/?$#',
-        'crypto_seo_alias' => '#^/crypto/([a-z0-9\-]+)-price/?$#',
-        'guides' => '#^/guides/([a-z0-9\-]+)/?$#',
-        'blog' => '#^/blog/([a-z0-9\-]+)/?$#',
-        'news' => '#^/news/([a-z0-9\-]+)/?$#',
-    ];
 
     /** @var array<string, bool> memoized "does this internal link resolve?" per run() call */
     private array $linkExistsCache = [];
@@ -231,7 +218,7 @@ class SeoAuditor
 
         $slug = (string) $spec['slug']($model);
         $applicable++;
-        if ($slug === '' || ! preg_match(self::SLUG_PATTERN, $slug)) {
+        if ($slug === '' || ! preg_match(InternalLinkParser::SLUG_PATTERN, $slug)) {
             $issues[] = 'canonical_invalid';
         } else {
             $passed++;
@@ -282,28 +269,16 @@ class SeoAuditor
 
     // ── HTML body analysis ──────────────────────────────────────────────
 
-    private function parseHtml(string $html): \DOMDocument
-    {
-        libxml_use_internal_errors(true);
-        $dom = new \DOMDocument();
-        // XML prolog forces UTF-8 decoding without leaking a <meta> tag —
-        // same technique as App\Models\MoneyPage::parseBody().
-        $dom->loadHTML('<?xml encoding="utf-8" ?><div id="__root">'.$html.'</div>', LIBXML_NOERROR | LIBXML_NOWARNING);
-        libxml_clear_errors();
-
-        return $dom;
-    }
-
     private function countH1s(string $html): int
     {
-        return $this->parseHtml($html)->getElementsByTagName('h1')->length;
+        return InternalLinkParser::parseHtml($html)->getElementsByTagName('h1')->length;
     }
 
     private function imagesWithoutAlt(string $html): int
     {
         $count = 0;
 
-        foreach ($this->parseHtml($html)->getElementsByTagName('img') as $img) {
+        foreach (InternalLinkParser::parseHtml($html)->getElementsByTagName('img') as $img) {
             if (trim($img->getAttribute('alt')) === '') {
                 $count++;
             }
@@ -316,53 +291,13 @@ class SeoAuditor
     {
         $broken = 0;
 
-        foreach ($this->parseHtml($html)->getElementsByTagName('a') as $a) {
-            $href = trim($a->getAttribute('href'));
-            if ($href === '') {
-                continue;
-            }
-
-            $target = $this->resolveInternalTarget($href);
-            if ($target === null) {
-                continue; // external or unrecognized — best effort, skip
-            }
-
-            [$targetType, $slug] = $target;
+        foreach (InternalLinkParser::extractInternalTargets($html) as [$targetType, $slug]) {
             if (! $this->internalLinkExists($targetType, $slug)) {
                 $broken++;
             }
         }
 
         return $broken;
-    }
-
-    /** @return array{0: string, 1: string}|null */
-    private function resolveInternalTarget(string $href): ?array
-    {
-        $path = $href;
-
-        if (str_starts_with($href, 'http://') || str_starts_with($href, 'https://')) {
-            $appHost = parse_url((string) config('app.url'), PHP_URL_HOST);
-            $linkHost = parse_url($href, PHP_URL_HOST);
-
-            if ($linkHost === null || $linkHost !== $appHost) {
-                return null;
-            }
-
-            $path = parse_url($href, PHP_URL_PATH) ?? '';
-        } elseif (! str_starts_with($path, '/')) {
-            return null; // mailto:, tel:, #anchor, javascript:, etc.
-        }
-
-        foreach (self::INTERNAL_LINK_PATTERNS as $key => $pattern) {
-            if (preg_match($pattern, $path, $matches)) {
-                $type = $key === 'crypto_seo_alias' ? 'crypto' : $key;
-
-                return [$type, $matches[1]];
-            }
-        }
-
-        return null;
     }
 
     private function internalLinkExists(string $type, string $slug): bool

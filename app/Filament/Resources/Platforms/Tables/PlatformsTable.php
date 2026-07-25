@@ -48,6 +48,11 @@ class PlatformsTable
                     ->placeholder('Not verified')
                     ->color(fn ($state) => $state ? 'success' : 'danger'),
 
+                TextColumn::make('coin_cta_priority')
+                    ->label('CTA priority')
+                    ->placeholder('Not featured')
+                    ->sortable(),
+
                 TextColumn::make('status')
                     ->badge()
                     ->color(fn (string $state): string => $state === 'published' ? 'success' : 'gray'),

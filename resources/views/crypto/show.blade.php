@@ -16,12 +16,14 @@
 
     {{-- Header: name + live price --}}
     <div class="mb-6 flex flex-wrap items-start gap-4"
+         data-live-price
          x-data="coinDetail('{{ $crypto->slug }}', {{ (float)$crypto->current_price }}, {{ (float)($crypto->price_change_percentage_24h_in_currency ?? 0) }})"
          x-init="init()">
 
         <div class="flex items-center gap-3">
             @if ($crypto->image_url)
-                <img src="{{ $crypto->image_url }}" alt="{{ e($crypto->name) }}" class="h-12 w-12 rounded-full" width="48" height="48">
+                {{-- Eager (no loading="lazy") — this is above the fold. --}}
+                <img src="{{ $crypto->displayImageUrl() }}" alt="{{ e($crypto->name) }}" class="h-12 w-12 rounded-full" width="48" height="48">
             @endif
             <div>
                 <div class="flex items-center gap-2">
@@ -137,6 +139,11 @@
         <div id="vol-chart" class="h-[80px] w-full border-t border-slate-800/40"></div>
     </div>
 
+    {{-- Affiliate CTA — mobile: compact block right after the chart. Desktop
+         equivalent is the sticky sidebar block below; only one is ever
+         visible at a time (see components.affiliate-cta). --}}
+    <x-affiliate-cta :coin="$crypto" variant="mobile" />
+
     {{-- Stats grid --}}
     <div class="mb-6 grid grid-cols-2 sm:grid-cols-3 gap-3">
         @php
@@ -190,6 +197,27 @@
     </div>
     @endif
 
+    {{-- Similar market cap — plain crawlable links, gives every crypto page
+         mutual internal links regardless of whether any guide/article
+         happens to mention it (see App\Http\Controllers\CryptoController::show()). --}}
+    @if ($relatedCoins->isNotEmpty())
+    <div class="mt-6 glass rounded-xl px-6 py-5">
+        <h2 class="mb-3 font-semibold text-white">{{ __('crypto.similar_market_cap') }}</h2>
+        <div class="flex flex-wrap gap-2">
+            @foreach ($relatedCoins as $related)
+                <a href="{{ route('crypto.show', $related->slug) }}"
+                   class="flex items-center gap-2 rounded-lg border border-slate-700 px-3 py-2 text-sm text-slate-300 hover:border-blue-500 hover:text-white transition">
+                    @if ($related->image_url)
+                        <img src="{{ $related->displayImageUrl() }}" alt="{{ e($related->name) }}" class="h-5 w-5 rounded-full" width="20" height="20" loading="lazy">
+                    @endif
+                    {{ $related->name }}
+                    <span class="text-xs text-slate-500 uppercase">{{ $related->symbol }}</span>
+                </a>
+            @endforeach
+        </div>
+    </div>
+    @endif
+
     <div class="mt-6">
         @include('partials.content-disclaimer')
     </div>
@@ -198,6 +226,11 @@
 
 {{-- ── Sidebar ───────────────────────────────────────────────────────────── --}}
 <aside class="mt-8 lg:mt-0 space-y-4">
+
+    {{-- Affiliate CTA — desktop: sticky sidebar block. Mobile equivalent
+         renders inline after the chart (see above); only one is ever
+         visible at a time. --}}
+    <x-affiliate-cta :coin="$crypto" variant="sidebar" />
 
     {{-- Quick links --}}
     <div class="glass rounded-xl p-4">
@@ -224,9 +257,11 @@
 @endsection
 
 @push('scripts')
-<script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"
-        integrity="sha384-OK7vELvjHdhUFi31JYioPIcRHTROLdcDa6ZsNWgvgLaKj+9JqhU0Ad8g4wz3CXjA"
-        crossorigin="anonymous"></script>
+{{-- Bundled via Vite instead of unpkg.com — see resources/js/coin-chart.js.
+     It's a module script (deferred by spec), so the classic script below
+     waits for its "lightweight-charts-ready" event rather than assuming
+     load order. --}}
+@vite(['resources/js/coin-chart.js'])
 <script>
 // ── Live price Alpine component ───────────────────────────────────────────
 function coinDetail(slug, initialPrice, initialChange24h) {
@@ -238,8 +273,12 @@ function coinDetail(slug, initialPrice, initialChange24h) {
         _timer:     null,
 
         init() {
-            this.$watch('$store.liveprices.prices', (prices) => {
-                const live = prices[this.slug];
+            // Watch this coin's own key only — see the identical fix (and
+            // full rationale) in crypto/index.blade.php's priceRow(); with
+            // 50 rows on the homepage this was severe enough to hang the
+            // page, and the same deep-watch-on-a-shared-object cost applies
+            // here too, just with a single row instead of fifty.
+            this.$watch(`$store.liveprices.prices['${this.slug}']`, (live) => {
                 if (!live) return;
                 const prev = this.price;
                 if (live.price !== prev) {
@@ -250,7 +289,7 @@ function coinDetail(slug, initialPrice, initialChange24h) {
                     this.price     = live.price;
                     this.change24h = live.change_24h;
                 }
-            }, { deep: true });
+            });
         },
 
         get formattedPrice() {
@@ -289,22 +328,28 @@ let currentType = 'area';
 let currentTf   = '1W';
 let lastOhlc    = [];
 
-const CHART_OPTS = {
-    layout:    { background: { color: '#0f172a' }, textColor: '#64748b' },
-    grid:      { vertLines: { color: '#1e293b' }, horzLines: { color: '#1e293b' } },
-    crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
-    rightPriceScale: { borderColor: '#1e293b', scaleMargins: { top: 0.1, bottom: 0 } },
-    timeScale: { borderColor: '#1e293b', timeVisible: true, secondsVisible: false },
-    handleScroll: { mouseWheel: true, pressedMouseMove: true },
-    handleScale:  { mouseWheel: true, pinch: true },
-};
+// Not a top-level const: it reads LightweightCharts.CrosshairMode, and
+// LightweightCharts only exists once coin-chart.js's deferred module has
+// run — this function is only ever called from inside initCharts(), which
+// itself only runs after the "lightweight-charts-ready" event.
+function chartOpts() {
+    return {
+        layout:    { background: { color: '#0f172a' }, textColor: '#64748b' },
+        grid:      { vertLines: { color: '#1e293b' }, horzLines: { color: '#1e293b' } },
+        crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
+        rightPriceScale: { borderColor: '#1e293b', scaleMargins: { top: 0.1, bottom: 0 } },
+        timeScale: { borderColor: '#1e293b', timeVisible: true, secondsVisible: false },
+        handleScroll: { mouseWheel: true, pressedMouseMove: true },
+        handleScale:  { mouseWheel: true, pinch: true },
+    };
+}
 
 function initCharts() {
     const priceEl = document.getElementById('price-chart');
     const volEl   = document.getElementById('vol-chart');
 
     priceChart = LightweightCharts.createChart(priceEl, {
-        ...CHART_OPTS,
+        ...chartOpts(),
         width: priceEl.clientWidth, height: 340,
     });
 
@@ -467,21 +512,26 @@ function pushLiveTick(price) {
     try { priceSeries.update({ time: now, value: price }); } catch (_) {}
 }
 
-initCharts();
-setTimeframe('1W');
+// coin-chart.js (Vite-bundled) is a module script — always deferred, so it
+// hasn't run yet at this point even though its <script> tag comes first in
+// the page source. Wait for its ready event instead of assuming load order.
+window.addEventListener('lightweight-charts-ready', () => {
+    initCharts();
+    setTimeframe('1W');
 
-// Push Binance live ticks into the chart
-(function watchLiveTicks() {
-    let lastPush = 0;
-    setInterval(() => {
-        const store = globalThis.Alpine?.store('liveprices');
-        if (!store) return;
-        const live = store.prices[COIN_SLUG];
-        if (!live || live.ts === lastPush) return;
-        lastPush = live.ts;
-        pushLiveTick(live.price);
-    }, 2000); // push chart tick every 2s max
-})();
+    // Push Binance live ticks into the chart
+    (function watchLiveTicks() {
+        let lastPush = 0;
+        setInterval(() => {
+            const store = globalThis.Alpine?.store('liveprices');
+            if (!store) return;
+            const live = store.prices[COIN_SLUG];
+            if (!live || live.ts === lastPush) return;
+            lastPush = live.ts;
+            pushLiveTick(live.price);
+        }, 2000); // push chart tick every 2s max
+    })();
+}, { once: true });
 
 window.CryptoInfoAnalytics?.trackMoneyPageView({ page_type: 'coin_detail', coin: '{{ $crypto->slug }}' });
 </script>

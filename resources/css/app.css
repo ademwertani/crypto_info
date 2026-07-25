@@ -1,11 +1,38 @@
 @import 'tailwindcss';
 
+/* Self-hosted Inter (latin/latin-ext) + Cairo (arabic/latin/latin-ext) —
+   @font-face rules copied verbatim from Google Fonts' own CSS2 API response
+   (same files, same unicode-range subsetting), just served from our own
+   origin instead of fonts.googleapis.com/fonts.gstatic.com. That removes
+   two extra DNS+TLS+HTTP round trips per page load.
+   One manual deviation from the raw Google response: every font-display
+   is `optional`, not the API's default `swap`. With `swap`, a late-
+   arriving weight (anything not preloaded — 500/600/700 here) still
+   swaps in whenever it finishes downloading, no matter how long that
+   takes, reflowing the whole page — confirmed via Lighthouse's
+   layout-shifts audit (cause: "Web font loaded", CLS 0.70-0.90) as the
+   single largest source of CLS on every page tested, even with 400/800
+   preloaded. `optional` gives the font ~100ms to arrive and otherwise
+   commits to the fallback for that page view — no late swap, no reflow.
+   Keep this override if ever regenerating from the css2 URLs in this
+   file's git history. */
+@import '_fonts.generated.css';
+
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
 @theme {
     --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
 }
+
+/* Alpine's x-cloak attribute does nothing on its own — Alpine only removes
+   it once it finishes initializing; the actual hiding is left to the page's
+   own CSS, and this rule was missing entirely. Without it, every x-cloak
+   element (mobile menu, live-price connection badges, etc.) rendered at
+   full size for a moment on first paint, then collapsed once Alpine ran —
+   confirmed via a CDP layout-shift trace as the dominant source of CLS
+   (0.72, "poor") on every page. */
+[x-cloak] { display: none !important; }
 
 /* ── Base ─────────────────────────────────────────────────────────────────── */
 :root { color-scheme: dark; }
@@ -172,4 +199,13 @@ html.light select::placeholder { color: #94a3b8 !important; }
     max-height: 240px;
     overflow-y: auto;
     scrollbar-width: thin;
+}
+
+/* ── Deferred below-the-fold blocks (no JS) ──────────────────────────────── */
+/* content-visibility skips layout/paint work until the block nears the
+   viewport; contain-intrinsic-size reserves its height up front so nothing
+   shifts when it un-defers — used by the mobile <x-affiliate-cta> block. */
+.cv-auto {
+    content-visibility: auto;
+    contain-intrinsic-size: 0 220px;
 }

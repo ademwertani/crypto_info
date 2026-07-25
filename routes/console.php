@@ -42,3 +42,12 @@ Schedule::command('blog:generate --limit=1')
     ->withoutOverlapping()
     ->runInBackground()
     ->appendOutputTo(storage_path('logs/schedule-blog-generate.log'));
+
+// Re-warm the WebP coin-logo cache daily — content-addressed by a hash of
+// image_url (see CoinImageCacheService), so this is a no-op for every coin
+// whose logo hasn't actually changed since the last run.
+Schedule::command('images:warm-coin-cache')
+    ->daily()
+    ->withoutOverlapping()
+    ->runInBackground()
+    ->appendOutputTo(storage_path('logs/schedule-warm-coin-images.log'));

@@ -203,6 +203,11 @@
     "guides.all_clusters":    "Alle",
     "guides.no_pages":        "Noch keine Anleitungen veröffentlicht.",
     "guides.read_guide":      "Anleitung lesen",
+    "guides.pillar_title":     "Vollständiger Leitfaden",
+    "guides.hub_title":        "Alles zu diesem Thema",
+    "guides.satellites_title": "Mehr zu diesem Thema",
+    "guides.comparisons_title":"Verwandte Vergleiche",
+    "guides.vs":               "vs",
 
     "platforms.title":            "Krypto-Börsen & Wallets vergleichen",
     "platforms.subtitle":         "Direkter Vergleich beliebter Börsen und Wallets — wofür sich jede eignet und worauf Sie vor der Wahl achten sollten.",
@@ -215,6 +220,11 @@
     "platforms.yes":              "Ja",
     "platforms.no":               "Nein",
     "platforms.no_results":       "Noch keine Vergleiche verfügbar.",
+
+    "affiliate.cta_title":        "Möchten Sie :coin kaufen?",
+    "affiliate.cta_subtitle":     "Vergleichen Sie vertrauenswürdige Börsen, die es anbieten",
+
+    "crypto.similar_market_cap":  "Ähnliche Marktkapitalisierung",
 
     "advertise.title":            "Werben Sie bei CryptoInfo",
     "advertise.subtitle":         "Erreichen Sie ein krypto-affines Publikum mit gesponserten Artikeln, Bannerplatzierungen und Pressemitteilungsverbreitung.",

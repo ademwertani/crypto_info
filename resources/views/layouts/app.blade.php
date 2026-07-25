@@ -54,13 +54,22 @@
         <meta property="og:image:alt" content="CryptoInfo market overview">
     @endisset
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    {{-- Fonts are self-hosted (resources/css/_fonts.generated.css, built by
+         @vite below) — no more fonts.googleapis.com/fonts.gstatic.com
+         round trips. Preload the two weights that cover almost every
+         visible character on first paint — 400 (body copy, including
+         fixed-position elements like the cookie-consent banner: a real
+         layout-shifts audit traced part of the homepage's CLS to exactly
+         this weight swapping in unpreloaded) and 800 (headings) — for this
+         request's direction: Cairo/arabic for RTL, Inter/latin otherwise.
+         Stops at two: more than that starts competing with the actual LCP
+         resource instead of helping it. --}}
     @if($isRtl)
-        {{-- Cairo for Arabic — excellent readability for RTL --}}
-        <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+        <link rel="preload" as="font" type="font/woff2" href="{{ asset('fonts/cairo-400-normal-arabic.woff2') }}" crossorigin>
+        <link rel="preload" as="font" type="font/woff2" href="{{ asset('fonts/cairo-800-normal-arabic.woff2') }}" crossorigin>
     @else
-        <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+        <link rel="preload" as="font" type="font/woff2" href="{{ asset('fonts/inter-400-normal-latin.woff2') }}" crossorigin>
+        <link rel="preload" as="font" type="font/woff2" href="{{ asset('fonts/inter-800-normal-latin.woff2') }}" crossorigin>
     @endif
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -238,6 +247,7 @@
 
     {{-- Mobile menu --}}
     <div x-show="mobileMenuOpen"
+         x-cloak
          x-transition:enter="transition ease-out duration-150"
          x-transition:enter-start="opacity-0 -translate-y-2"
          x-transition:enter-end="opacity-100 translate-y-0"

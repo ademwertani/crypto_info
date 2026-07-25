@@ -472,7 +472,37 @@ NewsPosts/
 
 ---
 
+## 11. MONEY PAGES — génération de masse par vagues
+
+> Section ajoutée le 2026-07-23, à la demande explicite de l'utilisateur, pour documenter le workflow de génération du catalogue de guides. Mise à jour le 2026-07-23 (ajout d'un pillar à `buy-assets` et `how-to`, qui n'en avaient aucun). Ne couvre que ce périmètre — le reste du module `MoneyPage`/Filament (silos, pilier/satellites, `<x-related-content>`, `seo:internal-links`) n'est pas encore documenté ailleurs dans ce fichier ; se référer au code (`app/Models/MoneyPage.php`, `app/Services/ClusterSiloService.php`) en attendant.
+
+### Pièces en jeu
+- **Catalogue** : `config/money_pages.php` — backlog de 102 titres (`pages` => liste de `{title, type, cluster, related_coin_slugs, priority}`), répartis en 5 clusters, chacun avec exactement un `best_list` destiné à devenir son pilier : `exchanges` (30), `wallets` (15), `buy-assets` (26 — top 25 coins + 1 pilier), `beginners` (10), `how-to` (21 — moyens de paiement + régions + 1 pilier). C'est un **backlog, pas une queue** : chaque entrée reste dans le fichier après génération, la commande la saute simplement si son slug existe déjà en DB (idempotent).
+- **Pilier ≠ champ de config** : `is_pillar` est un flag DB (`money_pages.is_pillar`), pas un champ du catalogue — il se coche à la main dans Filament une fois la page générée *et publiée* (étape 2 du workflow ci-dessous). Le catalogue se contente de prévoir *quelle* entrée est censée le devenir (voir les commentaires `Pillar:` dans `config/money_pages.php`).
+- **`priority`** (`high`/`medium`/`low`) : estimation éditoriale de valeur SEO. `pages:generate` trie toujours par priorité avant d'appliquer `--limit`, donc une petite vague prend en premier les pages les plus intéressantes, peu importe leur ordre dans le fichier.
+- **Génération** : `App\Services\MoneyPageGeneratorService` (Groq API) — appelée par la commande, produit toujours un `status = draft`, jamais publié automatiquement.
+- **Commande** : `php artisan pages:generate {--cluster=} {--limit=10} {--dry-run}`.
+  - `--limit` plafonné en dur à **15**, quelle que soit la valeur demandée — ce n'est pas qu'un garde-fou de coût API, c'est la traduction en code de la règle du sprint ci-dessous : impossible de générer plus de 15 pages en un seul appel.
+  - Affiche la progression (`X/Y` par cluster, et global) à chaque exécution, avec ou sans `--cluster`.
+  - `--dry-run` : prévisualise (et affiche la progression) sans appeler Groq ni écrire en DB — c'est la commande à lancer pour "où j'en suis" : `php artisan pages:generate --dry-run`.
+- **Admin** : `/admin/money-pages` (Filament `MoneyPageResource`) — c'est là que la relecture/enrichissement et le passage en `published` se font.
+- **Mesure** : `php artisan seo:audit` (qualité on-page : meta, thin content, alt texte, liens cassés) et `php artisan seo:internal-links` (pages orphelines — 0 lien interne contextuel entrant).
+
+### ⚠️ Règle absolue du sprint
+**Publier au maximum 10-15 pages par semaine, chacune relue et enrichie individuellement** (angle propre au site, données réelles de CryptoInfo, exemples concrets — pas seulement le texte brut sorti de Groq). Un burst de dizaines de pages IA publiées sans relecture est le pattern exact que la politique **"scaled content abuse"** de Google cible, avec un risque de sandbox du domaine entier. La commande `pages:generate` ne publie jamais automatiquement et refuse structurellement les lots de plus de 15 — mais rien n'empêche techniquement de publier plus vite depuis l'admin : c'est une discipline humaine à respecter, pas seulement une limite du code.
+
+### Workflow (à répéter cluster par cluster)
+1. **Générer une vague** : `php artisan pages:generate --cluster=<nom> --limit=10` (idéalement précédé d'un `--dry-run` pour prévisualiser). Crée des `MoneyPage` en `draft`.
+2. **Relire / enrichir en admin** (`/admin/money-pages`) : vérifier les faits, ajouter l'angle éditorial et des données propres au site, remplacer les CTA vides (`href` laissé volontairement blanc par le générateur — voir `MoneyPageGeneratorService::sanitizeCtaConfig()`) par de vrais liens affiliés, confirmer le `cluster` et cocher `is_pillar` si la page doit devenir le pilier du cluster.
+3. **Publier** individuellement (`status` → `published`, `published_at` renseigné), au rythme max de 10-15/semaine — jamais en masse, jamais directement depuis la génération.
+4. **Mesurer** après chaque vague publiée : `php artisan seo:audit` et `php artisan seo:internal-links`, plus les vues (`views` sur `MoneyPage`) avant de lancer la vague suivante.
+
+### Point d'attention
+Les 5 anciennes pages `buy_asset` du cluster `exchanges` ("How to Buy Bitcoin: A Complete Beginner's Guide", etc., générées avant ce catalogue) et leurs équivalents du nouveau cluster `buy-assets` ("How to Buy Bitcoin in 2026", etc.) couvrent les mêmes pièces avec un angle différent — volontairement non fusionnées pour éviter une collision de slug, mais à regarder de près pour ne pas cannibaliser le même mot-clé une fois les secondes publiées.
+
+---
+
 ## Notes pour les prochaines sessions
 
-- Ce fichier fait ~10 sections calquées sur la demande initiale. Si une section grossit beaucoup lors d'une mise à jour, envisager de la scinder en fichier séparé et de laisser un pointeur ici plutôt que de laisser CLAUDE.md devenir illisible.
+- Ce fichier fait ~11 sections calquées sur la demande initiale (+ ajouts explicitement demandés depuis). Si une section grossit beaucoup lors d'une mise à jour, envisager de la scinder en fichier séparé et de laisser un pointeur ici plutôt que de laisser CLAUDE.md devenir illisible.
 - Toujours revérifier un point marqué **[À VÉRIFIER]** en lisant le code avant de s'appuyer dessus dans une réponse — ce fichier peut devenir périmé.

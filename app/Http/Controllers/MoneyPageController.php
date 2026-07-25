@@ -26,9 +26,9 @@ class MoneyPageController extends Controller
             $query->where('cluster', $cluster);
         }
 
-        $pages    = $query->paginate(self::PER_PAGE)->withQueryString();
+        $pages = $query->paginate(self::PER_PAGE)->withQueryString();
         $clusters = MoneyPage::query()->published()->select('cluster')->distinct()->orderBy('cluster')->pluck('cluster');
-        $seo      = SeoService::forGuidesIndex();
+        $seo = SeoService::forGuidesIndex();
 
         return view('guides.index', compact('pages', 'clusters', 'cluster', 'seo'));
     }
@@ -44,12 +44,10 @@ class MoneyPageController extends Controller
             $moneyPage->increment('views');
         }
 
-        $relatedCoins = $moneyPage->relatedCoins();
-        $relatedPages = $moneyPage->relatedPages();
-        $toc          = $moneyPage->tableOfContents();
-        $seo          = SeoService::forMoneyPage($moneyPage);
+        $toc = $moneyPage->tableOfContents();
+        $seo = SeoService::forMoneyPage($moneyPage);
 
-        return view('guides.show', compact('moneyPage', 'relatedCoins', 'relatedPages', 'toc', 'seo'));
+        return view('guides.show', compact('moneyPage', 'toc', 'seo'));
     }
 
     /**
@@ -64,13 +62,11 @@ class MoneyPageController extends Controller
     {
         abort_unless(auth()->check(), 404);
 
-        $relatedCoins = $moneyPage->relatedCoins();
-        $relatedPages = $moneyPage->relatedPages();
-        $toc          = $moneyPage->tableOfContents();
-        $seo          = SeoService::forMoneyPage($moneyPage);
-        $isPreview    = true;
+        $toc = $moneyPage->tableOfContents();
+        $seo = SeoService::forMoneyPage($moneyPage);
+        $isPreview = true;
 
-        return view('guides.show', compact('moneyPage', 'relatedCoins', 'relatedPages', 'toc', 'seo', 'isPreview'));
+        return view('guides.show', compact('moneyPage', 'toc', 'seo', 'isPreview'));
     }
 
     private function looksLikeBot(Request $request): bool

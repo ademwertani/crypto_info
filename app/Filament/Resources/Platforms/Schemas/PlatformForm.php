@@ -99,6 +99,29 @@ class PlatformForm
                             ->label('Fee data verified at')
                             ->helperText('Leave empty until someone has manually checked the real fee schedule.'),
                     ]),
+
+                Section::make('Coin-page CTA')
+                    ->description('Controls the "Want to buy X?" block on coin detail pages (<x-affiliate-cta>). Reorder or unset instantly here — no deploy needed.')
+                    ->collapsible()
+                    ->columns(2)
+                    ->components([
+                        TextInput::make('coin_cta_priority')
+                            ->label('CTA priority')
+                            ->numeric()
+                            ->minValue(1)
+                            ->helperText('Lower shows first. Leave empty to exclude this exchange from the coin-page CTA entirely.'),
+
+                        TextInput::make('max_coin_rank')
+                            ->label('Max coin market cap rank')
+                            ->numeric()
+                            ->minValue(1)
+                            ->helperText('Only offer this exchange for coins ranked at or above this (e.g. 300 = top 300 by market cap). Leave empty for no limit.'),
+
+                        TagsInput::make('excluded_coin_slugs')
+                            ->label('Never show for these coins')
+                            ->helperText('Coin slugs (e.g. "some-coin") this exchange does not actually list — press Enter to add.')
+                            ->columnSpanFull(),
+                    ]),
             ]);
     }
 }

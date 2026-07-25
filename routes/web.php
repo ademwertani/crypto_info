@@ -11,6 +11,8 @@ use App\Http\Controllers\NewsController;
 use App\Http\Controllers\PlatformComparisonController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\StaticPageController;
+use App\Models\Redirect;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Route;
 
@@ -23,6 +25,7 @@ Route::get('/', [CryptoController::class, 'index'])->name('crypto.index');
 Route::get('/currencies/{slug}', [CryptoController::class, 'show'])
     ->where('slug', '[a-z0-9\-]+')
     ->name('crypto.show');
+
 Route::get('/crypto/{slug}-price', [CryptoController::class, 'show'])
     ->where('slug', '[a-z0-9\-]+')
     ->name('crypto.show.seo');
@@ -58,7 +61,12 @@ Route::get('/news/{news:slug}', [NewsController::class, 'show'])
 Route::get('/guides', [MoneyPageController::class, 'index'])->name('guides.index');
 Route::get('/guides/{moneyPage:slug}', [MoneyPageController::class, 'show'])
     ->where('moneyPage', '[a-z0-9\-]+')
-    ->name('guides.show');
+    ->name('guides.show')
+    // Implicit binding 404s before the controller ever runs when no
+    // MoneyPage matches — this is where an old, no-longer-existing guide
+    // slug gets one last chance to resolve via a single-hop redirect (see
+    // App\Models\Redirect) before falling through to a real 404.
+    ->missing(fn (Request $request) => Redirect::resolve($request->path()) ?? abort(404));
 Route::get('/guides/{moneyPage:slug}/preview', [MoneyPageController::class, 'preview'])
     ->where('moneyPage', '[a-z0-9\-]+')
     ->name('guides.preview');

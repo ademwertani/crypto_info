@@ -78,13 +78,27 @@ const BINANCE_TO_SLUG = Object.fromEntries(
 );
 
 // ── Binance WebSocket class ───────────────────────────────────────────────
+// Ticks are NOT written straight into the reactive store. Binance can push
+// updates for all 65 subscribed pairs several times a second; writing each
+// one straight into an Alpine-reactive object means every row watching that
+// slug (see priceRow()/coinDetail() in the views) re-evaluates on every
+// single tick. Measured on the homepage (100 rows): tens of seconds of
+// cumulative Style & Layout work per Lighthouse trace. Ticks are buffered
+// in a plain object instead and flushed into the reactive store at most
+// twice a second (FLUSH_INTERVAL_MS) — still visibly "live" to a human,
+// but collapses however many ticks arrived in that window into one
+// reactive write per slug instead of one per tick.
 class BinanceWS {
+    static FLUSH_INTERVAL_MS = 500;
+
     constructor(store) {
-        this.store    = store;
-        this.ws       = null;
-        this.retry    = 0;
-        this.maxRetry = 8;
-        this.timer    = null;
+        this.store      = store;
+        this.ws         = null;
+        this.retry      = 0;
+        this.maxRetry   = 8;
+        this.timer      = null;
+        this.flushTimer = null;
+        this.pending    = {}; // slug -> latest tick, not yet flushed into store.prices
     }
 
     connect() {
@@ -103,6 +117,7 @@ class BinanceWS {
         this.ws.onopen = () => {
             this.retry = 0;
             this.store.binanceConnected = true;
+            this._startFlushing();
         };
 
         this.ws.onmessage = (evt) => {
@@ -121,13 +136,15 @@ class BinanceWS {
                 const volQuot = Number.parseFloat(d.q);  // 24h volume in USDT
                 const chg24h  = open > 0 ? ((price - open) / open) * 100 : 0;
 
-                const prevPrice = this.store.prices[slug]?.price ?? price;
+                // Compare against the last tick for this slug (flushed or
+                // still pending) — direction must not reset every flush.
+                const prevPrice = this.pending[slug]?.price ?? this.store.prices[slug]?.price ?? price;
                 let direction;
                 if (price > prevPrice)       direction = 'up';
                 else if (price < prevPrice)  direction = 'down';
-                else                         direction = this.store.prices[slug]?.direction ?? '';
+                else                         direction = this.pending[slug]?.direction ?? this.store.prices[slug]?.direction ?? '';
 
-                this.store.prices[slug] = {
+                this.pending[slug] = {
                     price,
                     open24h:    open,
                     change_24h: chg24h,
@@ -148,8 +165,30 @@ class BinanceWS {
 
         this.ws.onclose = () => {
             this.store.binanceConnected = false;
+            this._stopFlushing();
             this._scheduleReconnect();
         };
+    }
+
+    _startFlushing() {
+        this._stopFlushing();
+        this.flushTimer = setInterval(() => this._flush(), BinanceWS.FLUSH_INTERVAL_MS);
+    }
+
+    _stopFlushing() {
+        clearInterval(this.flushTimer);
+        this.flushTimer = null;
+    }
+
+    /** One reactive write per pending slug, batched — not one per tick. */
+    _flush() {
+        const slugs = Object.keys(this.pending);
+        if (slugs.length === 0) return;
+
+        for (const slug of slugs) {
+            this.store.prices[slug] = this.pending[slug];
+        }
+        this.pending = {};
     }
 
     _scheduleReconnect() {
@@ -162,6 +201,7 @@ class BinanceWS {
 
     disconnect() {
         clearTimeout(this.timer);
+        this._stopFlushing();
         if (this.ws) {
             this.ws.onclose = null;
             this.ws.close();
@@ -308,6 +348,17 @@ Alpine.store('liveprices', {
     get connected() { return this.binanceConnected || this.reverbConnected; },
 
     init() {
+        // This store's init() used to run unconditionally on every single
+        // page (it's wired into the root <body x-init>) — opening a
+        // 65-pair Binance WebSocket and a Reverb subscription even on
+        // pages with nothing that reads a live price (/about, /blog/*,
+        // /guides/*, ...). Every view that actually shows a live price
+        // marks its root element with data-live-price (see
+        // crypto/index.blade.php, crypto/show.blade.php,
+        // market/compare.blade.php) — skip connecting at all if none is
+        // present on this page.
+        if (!document.querySelector('[data-live-price]')) return;
+
         // Primary: Binance WebSocket (sub-second)
         this._binanceWS = new BinanceWS(this);
         this._binanceWS.connect();

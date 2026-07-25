@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Http\Controllers\SitemapController;
 use App\Models\Concerns\HasUniqueSlug;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -19,6 +20,19 @@ class NewsPost extends Model
     protected $casts = [
         'published_at' => 'datetime',
     ];
+
+    protected static function booted(): void
+    {
+        static::saved(function (self $post) {
+            // Same guard as MoneyPage/Article::booted() — only sitemap-
+            // relevant changes bust the cache, not every save.
+            if ($post->wasRecentlyCreated || $post->wasChanged(['status', 'published_at', 'slug'])) {
+                SitemapController::invalidateCache();
+            }
+        });
+
+        static::deleted(fn () => SitemapController::invalidateCache());
+    }
 
     public function getRouteKeyName(): string
     {

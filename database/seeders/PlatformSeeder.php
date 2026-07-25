@@ -61,6 +61,11 @@ class PlatformSeeder extends Seeder
                 'fee_summary' => self::EXCHANGE_FEE_PLACEHOLDER,
                 'affiliate_url' => 'https://www.binance.com/en/register?ref=CRYPTOINFO',
                 'status' => 'published',
+                // Coin-page CTA: widest coin selection of the partner
+                // exchanges, so no rank ceiling and top priority.
+                'coin_cta_priority' => 1,
+                'max_coin_rank' => null,
+                'excluded_coin_slugs' => [],
             ],
             [
                 'slug' => 'bybit',
@@ -83,6 +88,9 @@ class PlatformSeeder extends Seeder
                 'fee_summary' => self::EXCHANGE_FEE_PLACEHOLDER,
                 'affiliate_url' => 'https://www.bybit.com/en/register?affiliate_id=CRYPTOINFO',
                 'status' => 'published',
+                'coin_cta_priority' => 4,
+                'max_coin_rank' => null,
+                'excluded_coin_slugs' => [],
             ],
             [
                 'slug' => 'okx',
@@ -105,6 +113,9 @@ class PlatformSeeder extends Seeder
                 'fee_summary' => self::EXCHANGE_FEE_PLACEHOLDER,
                 'affiliate_url' => 'https://www.okx.com/join/CRYPTOINFO',
                 'status' => 'published',
+                'coin_cta_priority' => 5,
+                'max_coin_rank' => null,
+                'excluded_coin_slugs' => [],
             ],
             [
                 'slug' => 'coinbase',
@@ -127,6 +138,12 @@ class PlatformSeeder extends Seeder
                 'fee_summary' => self::EXCHANGE_FEE_PLACEHOLDER,
                 'affiliate_url' => 'https://www.coinbase.com',
                 'status' => 'published',
+                // Coinbase's own "cons" above note a smaller coin selection
+                // than international exchanges — cap it to large/liquid
+                // coins rather than assuming full parity with Binance.
+                'coin_cta_priority' => 2,
+                'max_coin_rank' => 300,
+                'excluded_coin_slugs' => [],
             ],
             [
                 'slug' => 'kraken',
@@ -149,6 +166,9 @@ class PlatformSeeder extends Seeder
                 'fee_summary' => self::EXCHANGE_FEE_PLACEHOLDER,
                 'affiliate_url' => 'https://www.kraken.com',
                 'status' => 'published',
+                'coin_cta_priority' => 3,
+                'max_coin_rank' => 400,
+                'excluded_coin_slugs' => [],
             ],
             [
                 'slug' => 'kucoin',
@@ -171,6 +191,9 @@ class PlatformSeeder extends Seeder
                 'fee_summary' => self::EXCHANGE_FEE_PLACEHOLDER,
                 'affiliate_url' => 'https://www.kucoin.com',
                 'status' => 'published',
+                'coin_cta_priority' => 6,
+                'max_coin_rank' => null,
+                'excluded_coin_slugs' => [],
             ],
             [
                 'slug' => 'bitget',
@@ -193,6 +216,9 @@ class PlatformSeeder extends Seeder
                 'fee_summary' => self::EXCHANGE_FEE_PLACEHOLDER,
                 'affiliate_url' => 'https://www.bitget.com',
                 'status' => 'published',
+                'coin_cta_priority' => 7,
+                'max_coin_rank' => null,
+                'excluded_coin_slugs' => [],
             ],
 
             // ── Wallets ──────────────────────────────────────────────────

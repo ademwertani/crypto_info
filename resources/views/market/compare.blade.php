@@ -87,6 +87,7 @@
 
     {{-- Live price cards --}}
     <div class="grid grid-cols-2 gap-4 mb-6 animate-fade-in-delay-1"
+         data-live-price
          x-data="compareCoins('{{ $a->slug }}', {{ (float)$a->current_price }}, {{ $chgA }}, '{{ $b->slug }}', {{ (float)$b->current_price }}, {{ $chgB }})"
          x-init="init()">
 
@@ -335,20 +336,25 @@ function compareCoins(slugA, initPriceA, initChgA, slugB, initPriceB, initChgB) 
         _timerA: null, _timerB: null,
 
         init() {
-            this.$watch('$store.liveprices.prices', prices => {
-                const la = prices[this.slugA];
+            // Two scoped watches, not one deep watch on the whole shared
+            // prices object — same fix, same reason, as priceRow() in
+            // crypto/index.blade.php and coinDetail() in crypto/show.blade.php:
+            // deep:true on the shared store re-runs on every tick for ANY
+            // of the ~65 subscribed pairs, not just slugA/slugB.
+            this.$watch(`$store.liveprices.prices['${this.slugA}']`, (la) => {
                 if (la && la.price !== this._priceA) {
                     this._doFlash('A', la.price > this._priceA);
                     this._priceA = la.price;
                     this._chgA   = la.change_24h;
                 }
-                const lb = prices[this.slugB];
+            });
+            this.$watch(`$store.liveprices.prices['${this.slugB}']`, (lb) => {
                 if (lb && lb.price !== this._priceB) {
                     this._doFlash('B', lb.price > this._priceB);
                     this._priceB = lb.price;
                     this._chgB   = lb.change_24h;
                 }
-            }, { deep: true });
+            });
         },
 
         _doFlash(coin, up) {

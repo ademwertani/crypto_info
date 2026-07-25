@@ -203,6 +203,11 @@
     "guides.all_clusters":    "All",
     "guides.no_pages":        "No guides published yet.",
     "guides.read_guide":      "Read the guide",
+    "guides.pillar_title":     "Complete Guide",
+    "guides.hub_title":        "Everything In This Guide",
+    "guides.satellites_title": "More In This Guide",
+    "guides.comparisons_title":"Related Comparisons",
+    "guides.vs":               "vs",
 
     "platforms.title":            "Compare Crypto Exchanges & Wallets",
     "platforms.subtitle":         "Side-by-side comparisons of popular exchanges and wallets — who each one is best for, and what to check before choosing.",
@@ -215,6 +220,11 @@
     "platforms.yes":              "Yes",
     "platforms.no":               "No",
     "platforms.no_results":       "No comparisons available yet.",
+
+    "affiliate.cta_title":        "Want to buy :coin?",
+    "affiliate.cta_subtitle":     "Compare trusted exchanges that list it",
+
+    "crypto.similar_market_cap":  "Similar Market Cap",
 
     "advertise.title":            "Advertise With CryptoInfo",
     "advertise.subtitle":         "Reach a crypto-native audience with sponsored articles, banner placements and press release distribution.",

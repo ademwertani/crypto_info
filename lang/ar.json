@@ -203,6 +203,11 @@
     "guides.all_clusters":    "الكل",
     "guides.no_pages":        "لا توجد أدلة منشورة بعد.",
     "guides.read_guide":      "اقرأ الدليل",
+    "guides.pillar_title":     "الدليل الكامل",
+    "guides.hub_title":        "كل ما يخص هذا الموضوع",
+    "guides.satellites_title": "المزيد في هذا الدليل",
+    "guides.comparisons_title":"مقارنات ذات صلة",
+    "guides.vs":               "مقابل",
 
     "platforms.title":            "مقارنة منصات ومحافظ العملات المشفرة",
     "platforms.subtitle":         "مقارنات جنبًا إلى جنب لأشهر المنصات والمحافظ — الأنسب لمن، وما الذي يجب التحقق منه قبل الاختيار.",
@@ -215,6 +220,11 @@
     "platforms.yes":              "نعم",
     "platforms.no":               "لا",
     "platforms.no_results":       "لا توجد مقارنات متاحة حاليًا.",
+
+    "affiliate.cta_title":        "تريد شراء :coin؟",
+    "affiliate.cta_subtitle":     "قارن بين منصات موثوقة تتيح شراءها",
+
+    "crypto.similar_market_cap":  "قيمة سوقية مماثلة",
 
     "advertise.title":            "أعلن مع CryptoInfo",
     "advertise.subtitle":         "تواصل مع جمهور مهتم بالعملات المشفرة عبر المقالات الممولة، اللافتات الإعلانية وتوزيع البيانات الصحفية.",

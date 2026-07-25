@@ -90,18 +90,25 @@ class GeneratePagesCommandTest extends TestCase
     public function test_rerun_is_idempotent_and_makes_no_new_api_calls(): void
     {
         config(['services.groq.api_key' => 'test-key']);
+        // Isolated 4-entry catalog rather than relying on the real
+        // "exchanges" cluster's size (which will keep growing) — a --limit
+        // that exactly exhausts the scope, so the second run has nothing
+        // left to generate and is a true no-op.
+        config(['money_pages.pages' => [
+            ['title' => 'Page One', 'type' => 'how_to', 'cluster' => 'exchanges', 'related_coin_slugs' => [], 'priority' => 'high'],
+            ['title' => 'Page Two', 'type' => 'how_to', 'cluster' => 'exchanges', 'related_coin_slugs' => [], 'priority' => 'high'],
+            ['title' => 'Page Three', 'type' => 'how_to', 'cluster' => 'exchanges', 'related_coin_slugs' => [], 'priority' => 'high'],
+            ['title' => 'Page Four', 'type' => 'how_to', 'cluster' => 'exchanges', 'related_coin_slugs' => [], 'priority' => 'high'],
+        ]]);
         Http::fake(['api.groq.com/*' => Http::response($this->validGroqPayload(), 200)]);
 
-        // "exchanges" has exactly 8 entries in config/money_pages_pipeline.php —
-        // a --limit high enough to exhaust the whole cluster on the first run,
-        // so the second run has nothing left to generate and is a true no-op.
-        $this->artisan('pages:generate', ['--cluster' => 'exchanges', '--limit' => 8])->assertSuccessful();
-        $this->assertDatabaseCount('money_pages', 8);
-        Http::assertSentCount(8);
+        $this->artisan('pages:generate', ['--cluster' => 'exchanges', '--limit' => 4])->assertSuccessful();
+        $this->assertDatabaseCount('money_pages', 4);
+        Http::assertSentCount(4);
 
-        $this->artisan('pages:generate', ['--cluster' => 'exchanges', '--limit' => 8])->assertSuccessful();
-        $this->assertDatabaseCount('money_pages', 8);
-        Http::assertSentCount(8);
+        $this->artisan('pages:generate', ['--cluster' => 'exchanges', '--limit' => 4])->assertSuccessful();
+        $this->assertDatabaseCount('money_pages', 4);
+        Http::assertSentCount(4);
     }
 
     public function test_malformed_json_response_is_skipped_without_crashing(): void
@@ -157,8 +164,8 @@ class GeneratePagesCommandTest extends TestCase
     public function test_missing_related_coin_slug_does_not_crash(): void
     {
         config(['services.groq.api_key' => 'test-key']);
-        config(['money_pages_pipeline.pages' => [
-            ['title' => 'How to Buy Fakecoin', 'type' => 'buy_asset', 'cluster' => 'exchanges', 'related_coin_slugs' => ['nonexistent-coin-xyz']],
+        config(['money_pages.pages' => [
+            ['title' => 'How to Buy Fakecoin', 'type' => 'buy_asset', 'cluster' => 'exchanges', 'related_coin_slugs' => ['nonexistent-coin-xyz'], 'priority' => 'low'],
         ]]);
         Http::fake(['api.groq.com/*' => Http::response($this->validGroqPayload(), 200)]);
 

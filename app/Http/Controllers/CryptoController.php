@@ -16,12 +16,19 @@ use Illuminate\View\View;
 
 class CryptoController extends Controller
 {
-    private const PER_PAGE  = 100;
+    // Was 100 — halved for Core Web Vitals: each row is its own reactive
+    // Alpine component (see priceRow() in crypto/index.blade.php), and
+    // Lighthouse traces showed tens of seconds of cumulative Style &
+    // Layout work on the homepage at 100 rows. 50 keeps the page useful
+    // (all coins are still reachable via pagination) while roughly halving
+    // the DOM/reactivity cost of the first paint.
+    private const PER_PAGE = 50;
+
     private const CACHE_TTL = 300;
 
     public function index(Request $request, GlobalMarketService $gms): View
     {
-        $page   = max(1, (int) $request->query('page', 1));
+        $page = max(1, (int) $request->query('page', 1));
         $search = (string) $request->query('search', '');
 
         if (! Schema::hasTable('cryptocurrencies')) {
@@ -43,8 +50,8 @@ class CryptoController extends Controller
 
         if ($search !== '') {
             $cryptos = $this->paginateQuery($search, $page);
-            $seo     = SeoService::forHome();
-            $stats   = [];
+            $seo = SeoService::forHome();
+            $stats = [];
 
             return view('crypto.index', compact('cryptos', 'search', 'seo', 'stats'));
         }
@@ -78,8 +85,8 @@ class CryptoController extends Controller
                 ->all();
         });
 
-        $items   = collect($rows)->map(function (array|object $row) {
-            return (new Cryptocurrency())->forceFill((array) $row);
+        $items = collect($rows)->map(function (array|object $row) {
+            return (new Cryptocurrency)->forceFill((array) $row);
         });
 
         $cryptos = new LengthAwarePaginator(
@@ -87,7 +94,7 @@ class CryptoController extends Controller
             ['path' => $request->url(), 'query' => $request->query()]
         );
 
-        $seo   = SeoService::forHome();
+        $seo = SeoService::forHome();
         $stats = ($page === 1) ? $gms->getGlobalStats() : [];
 
         return view('crypto.index', compact('cryptos', 'search', 'seo', 'stats'));
@@ -140,13 +147,16 @@ class CryptoController extends Controller
             return (array) $coin;
         });
 
-        $crypto = (new Cryptocurrency())->forceFill($row);
+        $crypto = (new Cryptocurrency)->forceFill($row);
 
         DB::table('cryptocurrencies')->where('slug', $slug)->increment('views_count');
 
         $aiExplanation = Cache::remember("ai_why_{$slug}", 1800, function () use ($crypto, $ai) {
             $change = (float) ($crypto->price_change_percentage_24h_in_currency ?? 0);
-            if (abs($change) < 2) { return null; }
+            if (abs($change) < 2) {
+                return null;
+            }
+
             return $ai->whyPriceMoved($crypto->name, $change);
         });
 
@@ -166,9 +176,32 @@ class CryptoController extends Controller
 
         $buyGuide = $buyGuideRow ? (object) $buyGuideRow : null;
 
+        // Every crypto page links to a handful of its closest neighbors by
+        // market cap rank — genuinely relevant ("similar size to Bitcoin"
+        // is a real reason to compare two coins), and it's the only thing
+        // that gives all 250 crypto pages mutual internal links regardless
+        // of whether any money page/article happens to mention them. Single
+        // query, cached like crypto_detail_* above.
+        $relatedCoins = Cache::remember("crypto_related_{$slug}", self::CACHE_TTL, function () use ($crypto) {
+            if (! $crypto->market_cap_rank) {
+                return [];
+            }
+
+            return DB::table('cryptocurrencies')
+                ->select(['name', 'symbol', 'slug', 'image_url', 'market_cap_rank', 'current_price'])
+                ->where('id', '!=', $crypto->id)
+                ->whereNotNull('market_cap_rank')
+                ->orderByRaw('ABS(market_cap_rank - ?)', [(int) $crypto->market_cap_rank])
+                ->limit(6)
+                ->get()
+                ->map(fn ($r) => (array) $r)
+                ->all();
+        });
+        $relatedCoins = collect($relatedCoins)->map(fn (array $r) => (new Cryptocurrency)->forceFill($r));
+
         $seo = SeoService::forCoin($crypto);
 
-        return view('crypto.show', compact('crypto', 'seo', 'aiExplanation', 'buyGuide'));
+        return view('crypto.show', compact('crypto', 'seo', 'aiExplanation', 'buyGuide', 'relatedCoins'));
     }
 
     private function paginateQuery(string $search, int $page): LengthAwarePaginator
@@ -191,7 +224,7 @@ class CryptoController extends Controller
             ])
             ->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('symbol', 'like', "%{$search}%");
+                    ->orWhere('symbol', 'like', "%{$search}%");
             })
             ->orderBy('market_cap_rank')
             ->orderBy('id')
