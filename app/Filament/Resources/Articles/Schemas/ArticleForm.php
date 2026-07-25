@@ -8,6 +8,7 @@ use App\Models\Cryptocurrency;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
@@ -98,6 +99,29 @@ class ArticleForm
                             ->addActionLabel('Add section')
                             ->reorderable()
                             ->required(),
+
+                        TagsInput::make('key_takeaways')
+                            ->label('Key takeaways')
+                            ->placeholder('Add a bullet, press Enter')
+                            ->helperText('3-5 short bullets shown in a callout above the article body.'),
+                    ]),
+
+                Section::make('FAQ')
+                    ->collapsible()
+                    ->collapsed(fn (?Article $record) => blank($record?->faq))
+                    ->components([
+                        Repeater::make('faq')
+                            ->label('')
+                            ->default([])
+                            ->schema([
+                                TextInput::make('q')->label('Question')->required()->maxLength(255),
+                                Textarea::make('a')->label('Answer')->required()->rows(2),
+                            ])
+                            ->columns(1)
+                            ->addActionLabel('Add question')
+                            ->reorderable()
+                            ->collapsible()
+                            ->itemLabel(fn (array $state): ?string => $state['q'] ?? null),
                     ]),
 
                 Section::make('SEO')

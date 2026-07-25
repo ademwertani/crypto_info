@@ -54,6 +54,11 @@ Route::get('/blog/{article:slug}', [ArticleController::class, 'show'])
     ->name('blog.show');
 
 Route::get('/news', [NewsController::class, 'index'])->name('news.index');
+// Both registered ABOVE the {news:slug} wildcard below — otherwise Laravel's
+// route-model-binding would try (and fail) to resolve a NewsPost with
+// slug "today"/"archive" before ever reaching these.
+Route::get('/news/today', [NewsController::class, 'today'])->name('news.today');
+Route::get('/news/archive', [NewsController::class, 'archive'])->name('news.archive');
 Route::get('/news/{news:slug}', [NewsController::class, 'show'])
     ->where('news', '[a-z0-9\-]+')
     ->name('news.show');

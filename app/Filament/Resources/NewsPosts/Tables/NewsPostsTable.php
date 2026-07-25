@@ -24,6 +24,11 @@ class NewsPostsTable
                     ->sortable()
                     ->limit(50),
 
+                TextColumn::make('category')
+                    ->badge()
+                    ->color('gray')
+                    ->formatStateUsing(fn (?string $state): string => $state ? ucfirst($state) : '—'),
+
                 TextColumn::make('status')
                     ->badge()
                     ->color(fn (string $state): string => $state === 'published' ? 'success' : 'gray')
@@ -33,6 +38,11 @@ class NewsPostsTable
                     ->label('Published')
                     ->dateTime('M d, Y H:i')
                     ->sortable(),
+
+                TextColumn::make('views_count')
+                    ->label('Views')
+                    ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
 
                 TextColumn::make('updated_at')
                     ->label('Updated')
@@ -47,6 +57,9 @@ class NewsPostsTable
                         'draft' => 'Draft',
                         'published' => 'Published',
                     ]),
+
+                SelectFilter::make('category')
+                    ->options(array_combine(NewsPost::CATEGORIES, array_map('ucfirst', NewsPost::CATEGORIES))),
             ])
             ->recordActions([
                 Action::make('publish')

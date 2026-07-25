@@ -53,7 +53,7 @@ class GenerateArticlesCommandTest extends TestCase
         Http::assertNothingSent();
     }
 
-    public function test_generates_requested_number_of_drafts_for_category(): void
+    public function test_generates_and_immediately_publishes_the_requested_number_for_category(): void
     {
         config(['services.groq.api_key' => 'test-key']);
         ArticleCategory::create(['name' => 'Beginner Guides', 'slug' => 'beginner-guides']);
@@ -63,12 +63,30 @@ class GenerateArticlesCommandTest extends TestCase
             ->assertSuccessful();
 
         $this->assertDatabaseCount('articles', 3);
-        $this->assertSame(3, Article::where('status', 'draft')->count());
+        // Published immediately, no draft review step — same trade-off
+        // news:generate already makes (see GenerateArticles::handle()).
+        $this->assertSame(3, Article::where('status', 'published')->count());
 
         $article = Article::first();
         $this->assertNotSame('', $article->slug);
         $this->assertCount(2, $article->sections);
         $this->assertSame(ArticleCategory::first()->id, $article->article_category_id);
+        $this->assertNotNull($article->published_at);
+        $this->assertTrue($article->published_at->lessThanOrEqualTo(now()));
+    }
+
+    public function test_published_article_is_immediately_visible_on_the_public_blog(): void
+    {
+        config(['services.groq.api_key' => 'test-key']);
+        Http::fake(['api.groq.com/*' => Http::response($this->validGroqPayload(), 200)]);
+
+        $this->artisan('blog:generate', ['--category' => 'security', '--limit' => 1])
+            ->assertSuccessful();
+
+        $article = Article::firstOrFail();
+
+        $this->get('/blog')->assertOk()->assertSee($article->title);
+        $this->get('/blog/'.$article->slug)->assertOk()->assertSee($article->title);
     }
 
     public function test_rerun_is_idempotent_and_makes_no_new_api_calls(): void

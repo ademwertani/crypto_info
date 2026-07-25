@@ -2,13 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Article;
 use App\Models\Cryptocurrency;
 use App\Models\MoneyPage;
+use App\Models\NewsPost;
 use App\Services\AiSummaryService;
 use App\Services\GlobalMarketService;
 use App\Services\SeoService;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -45,6 +49,7 @@ class CryptoController extends Controller
                 'search' => $search,
                 'seo' => SeoService::forHome(),
                 'stats' => [],
+                'homeSections' => [],
             ]);
         }
 
@@ -52,8 +57,9 @@ class CryptoController extends Controller
             $cryptos = $this->paginateQuery($search, $page);
             $seo = SeoService::forHome();
             $stats = [];
+            $homeSections = [];
 
-            return view('crypto.index', compact('cryptos', 'search', 'seo', 'stats'));
+            return view('crypto.index', compact('cryptos', 'search', 'seo', 'stats', 'homeSections'));
         }
 
         $total = Cache::remember('crypto_total_count', self::CACHE_TTL, function () {
@@ -96,8 +102,88 @@ class CryptoController extends Controller
 
         $seo = SeoService::forHome();
         $stats = ($page === 1) ? $gms->getGlobalStats() : [];
+        $homeSections = ($page === 1) ? $this->homeSections() : [];
 
-        return view('crypto.index', compact('cryptos', 'search', 'seo', 'stats'));
+        return view('crypto.index', compact('cryptos', 'search', 'seo', 'stats', 'homeSections'));
+    }
+
+    /**
+     * Today's News / Trending / Editor's Picks strips shown under the price
+     * table on page 1 of the homepage only (same gate as $stats above).
+     * Each list is its own short-TTL cache, minimal columns — same pattern
+     * as GlobalMarketService/the crypto_page_* caches above, so this never
+     * adds a synchronous query per homepage view once warm.
+     *
+     * @return array{todayNews: Collection, trendingNews: Collection, editorsPicks: Collection}
+     */
+    private function homeSections(): array
+    {
+        if (! Schema::hasTable('news_posts')) {
+            return ['todayNews' => collect(), 'trendingNews' => collect(), 'editorsPicks' => collect()];
+        }
+
+        $todayNews = $this->cachedModels(NewsPost::class, 'home_today_news', fn () => NewsPost::query()
+            ->published()
+            ->publishedToday()
+            ->latest('published_at')
+            ->limit(4)
+            ->get(['id', 'title', 'slug', 'excerpt', 'category', 'published_at'])
+        );
+
+        // Falls back to the latest posts overall so the section is never
+        // empty on a slow news day — still genuinely "recent", just not
+        // literally from today.
+        if ($todayNews->isEmpty()) {
+            $todayNews = $this->cachedModels(NewsPost::class, 'home_latest_news', fn () => NewsPost::query()
+                ->published()
+                ->latest('published_at')
+                ->limit(4)
+                ->get(['id', 'title', 'slug', 'excerpt', 'category', 'published_at'])
+            );
+        }
+
+        $trendingNews = $this->cachedModels(NewsPost::class, 'home_trending_news', fn () => NewsPost::query()
+            ->published()
+            ->where('published_at', '>=', now()->subDays(7))
+            ->orderByDesc('views_count')
+            ->limit(4)
+            ->get(['id', 'title', 'slug', 'category', 'published_at', 'views_count'])
+        );
+
+        // No with('category') here on purpose — a cached, forceFill()'d
+        // Article never has the relation populated in ->relations (that
+        // only happens via a real hydrate()), so eager-loading it would be
+        // silently thrown away anyway. blog.show()'s $article->category
+        // access below lazy-loads instead, which is fine at 3 rows.
+        $editorsPicks = Schema::hasTable('articles')
+            ? $this->cachedModels(Article::class, 'home_editors_picks', fn () => Article::query()
+                ->published()
+                ->latest('published_at')
+                ->limit(3)
+                ->get(['id', 'title', 'slug', 'excerpt', 'cover_image_url', 'article_category_id', 'published_at'])
+            )
+            : collect();
+
+        return compact('todayNews', 'trendingNews', 'editorsPicks');
+    }
+
+    /**
+     * Cache::remember() for a small Eloquent result set — caches a plain
+     * array, never the Collection/Model instances themselves. Caching
+     * Eloquent objects directly can come back from unserialize() as an
+     * "incomplete object" depending on autoload timing (the exact failure
+     * this app hit in production) — same reason crypto_detail_{slug} above
+     * and ClusterSiloService::pages() both round-trip through forceFill()
+     * instead of caching hydrated models.
+     *
+     * @param  class-string<Model>  $model
+     * @return Collection<int, Model>
+     */
+    private function cachedModels(string $model, string $key, \Closure $query): Collection
+    {
+        $rows = Cache::remember($key, self::CACHE_TTL, fn () => $query()->toArray());
+
+        return collect($rows)->map(fn (array $row) => (new $model)->forceFill($row));
     }
 
     public function show(string $slug, AiSummaryService $ai): View

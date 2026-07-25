@@ -179,6 +179,11 @@
 @endif
 
 @endif
+
+@if(!empty($homeSections) && $search === '')
+    @include('partials.home-content-sections', $homeSections)
+@endif
+
 @endsection
 
 @push('scripts')

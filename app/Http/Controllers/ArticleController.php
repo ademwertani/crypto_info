@@ -50,9 +50,21 @@ class ArticleController extends Controller
                 ->get(['name', 'slug', 'symbol', 'image_url', 'current_price']);
         }
 
+        $toc = $article->tableOfContents();
+
+        $previous = Article::query()->published()
+            ->where('published_at', '<', $article->published_at)
+            ->orderByDesc('published_at')
+            ->first(['title', 'slug']);
+
+        $next = Article::query()->published()
+            ->where('published_at', '>', $article->published_at)
+            ->orderBy('published_at')
+            ->first(['title', 'slug']);
+
         $seo = SeoService::forArticle($article);
 
-        return view('blog.show', compact('article', 'related', 'relatedCoins', 'seo'));
+        return view('blog.show', compact('article', 'related', 'relatedCoins', 'toc', 'previous', 'next', 'seo'));
     }
 
     /**

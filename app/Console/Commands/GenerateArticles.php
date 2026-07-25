@@ -12,7 +12,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Support\Str;
 
 #[Signature('blog:generate {--category=} {--limit=5} {--dry-run}')]
-#[Description('Generate draft Blog Article content via the Groq API — always drafts, never publishes')]
+#[Description('Generate Blog Article content via the Groq API — publishes immediately, like news:generate (see App\Services\ArticleGeneratorService)')]
 class GenerateArticles extends Command
 {
     // Hard ceiling regardless of what --limit is passed — cost control
@@ -74,9 +74,21 @@ class GenerateArticles extends Command
 
             try {
                 $data = $generator->generate($spec);
-                Article::create([...$data, 'slug' => $slug, 'status' => 'draft']);
+                Article::create([
+                    ...$data,
+                    'slug' => $slug,
+                    // Published immediately, no draft review step — same
+                    // trade-off news:generate already made. Unlike a live
+                    // event, there's no factual currency to get wrong here,
+                    // but it IS unreviewed AI content going straight to a
+                    // public URL; see the trust badge on blog.show, which
+                    // reflects this per-article via author_name rather than
+                    // claiming a review that didn't happen.
+                    'status' => 'published',
+                    'published_at' => now(),
+                ]);
                 $generated++;
-                $rows[] = [$spec['title'], $spec['category'] ?? '—', 'generated (draft)'];
+                $rows[] = [$spec['title'], $spec['category'] ?? '—', 'generated (published)'];
             } catch (ArticleGenerationException|QueryException $e) {
                 $failed++;
                 $rows[] = [$spec['title'], $spec['category'] ?? '—', 'FAILED'];
