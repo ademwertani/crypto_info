@@ -273,11 +273,22 @@ class CryptoController extends Controller
                 return [];
             }
 
+            // market_cap_rank is unsignedInteger — plain `market_cap_rank -
+            // ?` goes negative for any row ranked below the target (e.g.
+            // rank 1 minus a target rank of 2), and MySQL's strict mode
+            // (default since 5.7) throws "BIGINT UNSIGNED value is out of
+            // range" instead of wrapping, unlike sqlite (no unsigned types,
+            // so this was invisible in tests/dev). CAST to SIGNED first so
+            // the subtraction can go negative before ABS() fixes the sign.
+            $rankDiff = DB::getDriverName() === 'sqlite'
+                ? 'ABS(market_cap_rank - ?)'
+                : 'ABS(CAST(market_cap_rank AS SIGNED) - ?)';
+
             return DB::table('cryptocurrencies')
                 ->select(['name', 'symbol', 'slug', 'image_url', 'market_cap_rank', 'current_price'])
                 ->where('id', '!=', $crypto->id)
                 ->whereNotNull('market_cap_rank')
-                ->orderByRaw('ABS(market_cap_rank - ?)', [(int) $crypto->market_cap_rank])
+                ->orderByRaw($rankDiff, [(int) $crypto->market_cap_rank])
                 ->limit(6)
                 ->get()
                 ->map(fn ($r) => (array) $r)
