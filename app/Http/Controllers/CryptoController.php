@@ -6,6 +6,7 @@ use App\Models\Article;
 use App\Models\Cryptocurrency;
 use App\Models\MoneyPage;
 use App\Models\NewsPost;
+use App\Models\Watchlist;
 use App\Services\AiSummaryService;
 use App\Services\GlobalMarketService;
 use App\Services\SeoService;
@@ -50,6 +51,7 @@ class CryptoController extends Controller
                 'seo' => SeoService::forHome(),
                 'stats' => [],
                 'homeSections' => [],
+                'watchlistedIds' => [],
             ]);
         }
 
@@ -58,8 +60,9 @@ class CryptoController extends Controller
             $seo = SeoService::forHome();
             $stats = [];
             $homeSections = [];
+            $watchlistedIds = $this->watchlistedIdsFor($request, $cryptos->pluck('id'));
 
-            return view('crypto.index', compact('cryptos', 'search', 'seo', 'stats', 'homeSections'));
+            return view('crypto.index', compact('cryptos', 'search', 'seo', 'stats', 'homeSections', 'watchlistedIds'));
         }
 
         $total = Cache::remember('crypto_total_count', self::CACHE_TTL, function () {
@@ -103,8 +106,9 @@ class CryptoController extends Controller
         $seo = SeoService::forHome();
         $stats = ($page === 1) ? $gms->getGlobalStats() : [];
         $homeSections = ($page === 1) ? $this->homeSections() : [];
+        $watchlistedIds = $this->watchlistedIdsFor($request, $items->pluck('id'));
 
-        return view('crypto.index', compact('cryptos', 'search', 'seo', 'stats', 'homeSections'));
+        return view('crypto.index', compact('cryptos', 'search', 'seo', 'stats', 'homeSections', 'watchlistedIds'));
     }
 
     /**
@@ -186,7 +190,29 @@ class CryptoController extends Controller
         return collect($rows)->map(fn (array $row) => (new $model)->forceFill($row));
     }
 
-    public function show(string $slug, AiSummaryService $ai): View
+    /**
+     * The paginated coin list is cached and shared across every visitor, so
+     * per-member watchlist state can never be baked into it — it's fetched
+     * separately here, once per page load (not once per row), and skipped
+     * entirely for guests.
+     *
+     * @return array<int, int>
+     */
+    private function watchlistedIdsFor(Request $request, iterable $coinIds): array
+    {
+        $member = $request->user('member');
+
+        if (! $member) {
+            return [];
+        }
+
+        return Watchlist::where('member_id', $member->id)
+            ->whereIn('crypto_id', collect($coinIds)->all())
+            ->pluck('crypto_id')
+            ->all();
+    }
+
+    public function show(Request $request, string $slug, AiSummaryService $ai): View
     {
         if (! Schema::hasTable('cryptocurrencies')) {
             abort(404);
@@ -297,8 +323,9 @@ class CryptoController extends Controller
         $relatedCoins = collect($relatedCoins)->map(fn (array $r) => (new Cryptocurrency)->forceFill($r));
 
         $seo = SeoService::forCoin($crypto);
+        $isFavorited = ! empty($this->watchlistedIdsFor($request, [$crypto->id]));
 
-        return view('crypto.show', compact('crypto', 'seo', 'aiExplanation', 'buyGuide', 'relatedCoins'));
+        return view('crypto.show', compact('crypto', 'seo', 'aiExplanation', 'buyGuide', 'relatedCoins', 'isFavorited'));
     }
 
     private function paginateQuery(string $search, int $page): LengthAwarePaginator

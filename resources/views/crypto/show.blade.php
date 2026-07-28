@@ -32,6 +32,7 @@
                     @if($crypto->market_cap_rank)
                         <span class="rounded-md bg-blue-950/50 border border-blue-800/30 px-2 py-0.5 text-xs font-semibold text-blue-400">#{{ $crypto->market_cap_rank }}</span>
                     @endif
+                    <x-watchlist-star :crypto-id="$crypto->id" :favorited="$isFavorited" size="h-5 w-5" />
                 </div>
                 <div class="flex items-center gap-3 mt-1">
                     {{-- Binance connected indicator --}}

@@ -65,4 +65,14 @@ return [
         'model' => env('GROQ_MODEL', 'llama-3.3-70b-versatile'),
     ],
 
+    // Extension point for member "Sign in with Google" — not implemented
+    // yet (no laravel/socialite dependency, no /login/google route). The
+    // `members.google_id` column already exists to link an account once
+    // this is wired up. Blank until then; nothing reads these keys.
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect' => env('GOOGLE_REDIRECT_URI'),
+    ],
+
 ];

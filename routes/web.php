@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AdvertiseController;
 use App\Http\Controllers\ArticleController;
+use App\Http\Controllers\Auth\AuthViewController;
 use App\Http\Controllers\CompareController;
 use App\Http\Controllers\CryptoController;
 use App\Http\Controllers\LocaleController;
@@ -11,6 +13,8 @@ use App\Http\Controllers\NewsController;
 use App\Http\Controllers\PlatformComparisonController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\StaticPageController;
+use App\Http\Controllers\SubscriberController;
+use App\Http\Controllers\WatchlistController;
 use App\Models\Redirect;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Response;
@@ -84,6 +88,77 @@ Route::get('/advertise', [AdvertiseController::class, 'show'])->name('advertise.
 Route::post('/advertise', [AdvertiseController::class, 'store'])
     ->middleware('throttle:5,1')
     ->name('advertise.store');
+
+// Newsletter — double opt-in subscriber list (RGPD). "/subscribe" is used
+// (not "/newsletter/subscribe") so this never collides with the old,
+// non-compliant newsletter routes that RemovedUserNewsletterRoutesTest
+// asserts stay gone.
+Route::post('/subscribe', [SubscriberController::class, 'store'])
+    ->middleware('throttle:5,1')
+    ->name('subscribers.store');
+Route::get('/subscribe/confirm/{token}', [SubscriberController::class, 'confirm'])
+    ->where('token', '[A-Za-z0-9]{20,64}')
+    ->name('subscribers.confirm');
+Route::get('/subscribe/unsubscribe/{token}', [SubscriberController::class, 'unsubscribe'])
+    ->where('token', '[A-Za-z0-9]{20,64}')
+    ->name('subscribers.unsubscribe');
+// Same handler, same URI, POST verb — RFC 8058 one-click unsubscribe. Mail
+// clients that honor List-Unsubscribe-Post (see CryptoMorningDigestMail)
+// POST here instead of following the link, so this has to exist alongside
+// the GET route above or their request just 404s.
+Route::post('/subscribe/unsubscribe/{token}', [SubscriberController::class, 'unsubscribe'])
+    ->where('token', '[A-Za-z0-9]{20,64}')
+    ->name('subscribers.unsubscribe.post');
+Route::get('/subscribe/preferences/{token}', [SubscriberController::class, 'preferences'])
+    ->where('token', '[A-Za-z0-9]{20,64}')
+    ->name('subscribers.preferences');
+Route::post('/subscribe/preferences/{token}', [SubscriberController::class, 'updatePreferences'])
+    ->where('token', '[A-Za-z0-9]{20,64}')
+    ->name('subscribers.preferences.update');
+
+// Member auth (guard: 'member', fully separate from Filament's admin
+// 'web' guard — see config/auth.php, config/fortify.php). Fortify handles
+// every POST/PUT action route automatically (login, register, password
+// reset/update, email verification, profile update — see `php artisan
+// route:list`); these are only the themed/translated GET view routes,
+// which 'fortify.views' => false leaves for the app to register itself.
+Route::get('/login', [AuthViewController::class, 'login'])
+    ->middleware('guest:member')
+    ->name('login');
+Route::get('/register', [AuthViewController::class, 'register'])
+    ->middleware('guest:member')
+    ->name('register');
+Route::get('/forgot-password', [AuthViewController::class, 'forgotPassword'])
+    ->middleware('guest:member')
+    ->name('password.request');
+Route::get('/reset-password/{token}', [AuthViewController::class, 'resetPassword'])
+    ->middleware('guest:member')
+    ->name('password.reset');
+Route::get('/email/verify', [AuthViewController::class, 'verifyEmailNotice'])
+    ->middleware('auth:member')
+    ->name('verification.notice');
+
+Route::get('/account', [AccountController::class, 'show'])
+    ->middleware('auth:member')
+    ->name('account.show');
+Route::delete('/account', [AccountController::class, 'destroy'])
+    ->middleware(['auth:member', 'verified:member', 'throttle:5,1'])
+    ->name('account.destroy');
+
+// Watchlist (guard: 'member'). /watchlist itself is deliberately NOT behind
+// auth:member — a guest gets an engaging "create an account" page at the
+// same URL instead of a bare redirect (see WatchlistController::index()).
+// The mutating endpoints below are real auth:member routes.
+Route::get('/watchlist', [WatchlistController::class, 'index'])->name('watchlist.index');
+Route::post('/watchlist', [WatchlistController::class, 'store'])
+    ->middleware('auth:member')
+    ->name('watchlist.store');
+Route::delete('/watchlist/{crypto}', [WatchlistController::class, 'destroy'])
+    ->middleware('auth:member')
+    ->name('watchlist.destroy');
+Route::post('/watchlist/reorder', [WatchlistController::class, 'reorder'])
+    ->middleware('auth:member')
+    ->name('watchlist.reorder');
 
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 

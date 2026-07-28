@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\NewsPosts\Schemas;
 
+use App\Models\Cryptocurrency;
 use App\Models\NewsPost;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Repeater;
@@ -81,6 +82,14 @@ class NewsPostForm
                             ->label('Key takeaways')
                             ->placeholder('Add a bullet, press Enter')
                             ->helperText('2-4 short bullets shown in a callout above the article body.')
+                            ->columnSpanFull(),
+
+                        Select::make('coin_slugs')
+                            ->label('Related coins')
+                            ->multiple()
+                            ->searchable()
+                            ->options(fn () => Cryptocurrency::query()->orderBy('market_cap_rank')->limit(250)->pluck('name', 'slug'))
+                            ->helperText('Powers the related-coins block on the post and the fallback "related posts" match. Auto-filled by news:generate for AI-drafted posts — set by hand for manually written ones.')
                             ->columnSpanFull(),
                     ]),
 

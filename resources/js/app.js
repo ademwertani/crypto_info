@@ -321,6 +321,75 @@ Alpine.store('consent', {
     },
 });
 
+// ── Newsletter signup popup ───────────────────────────────────────────────
+// Triggers once after ~30s of reading OR 60% scroll depth (whichever first),
+// then never again (localStorage). Never even arms itself on mobile while
+// on an article/guide/news page — that exact combination (auto interstitial
+// covering content on mobile) is what Google's intrusive-interstitial
+// policy penalizes. isArticlePage is computed server-side from the route
+// (see layouts/app.blade.php); the mobile check has to happen here since
+// viewport width isn't known on the server.
+const NEWSLETTER_POPUP_KEY = 'cryptoinfo_newsletter_popup';
+const NEWSLETTER_POPUP_MOBILE_BREAKPOINT = 768;
+
+Alpine.store('newsletterPopup', {
+    show: false,
+    _timer: null,
+    _scrollHandler: null,
+
+    init(isArticlePage) {
+        window.addEventListener('newsletter-subscribed', () => this.subscribed());
+
+        if (localStorage.getItem(NEWSLETTER_POPUP_KEY)) return;
+        if (isArticlePage && window.innerWidth < NEWSLETTER_POPUP_MOBILE_BREAKPOINT) return;
+
+        this._timer = setTimeout(() => this.trigger(), 30000);
+
+        this._scrollHandler = () => {
+            const doc = document.documentElement;
+            const scrolled = doc.scrollHeight > doc.clientHeight
+                ? (window.scrollY + doc.clientHeight) / doc.scrollHeight
+                : 0;
+            if (scrolled >= 0.6) this.trigger();
+        };
+        window.addEventListener('scroll', this._scrollHandler, { passive: true });
+    },
+
+    trigger() {
+        if (this.show) return;
+        this.show = true;
+        this._stopWatching();
+    },
+
+    dismiss() {
+        this.show = false;
+        this._remember();
+        this._stopWatching();
+    },
+
+    // Bound to the signup form's 'newsletter-subscribed' event (dispatched
+    // on success) so the popup never nags someone who just signed up,
+    // whether they used the popup itself or the footer form on this page.
+    subscribed() {
+        this.show = false;
+        this._remember();
+        this._stopWatching();
+    },
+
+    _remember() {
+        try {
+            localStorage.setItem(NEWSLETTER_POPUP_KEY, '1');
+        } catch {
+            // Private mode / quota — worst case it can show again next visit.
+        }
+    },
+
+    _stopWatching() {
+        if (this._timer) clearTimeout(this._timer);
+        if (this._scrollHandler) window.removeEventListener('scroll', this._scrollHandler);
+    },
+});
+
 // ── Theme (dark / light) store ───────────────────────────────────────────
 Alpine.store('theme', {
     dark: localStorage.getItem('theme') !== 'light',
@@ -389,6 +458,65 @@ Alpine.store('liveprices', {
     direction(slug) { return this.prices[slug]?.direction ?? ''; },
 });
 
+// ── Watchlist star button ─────────────────────────────────────────────────
+// Shared by the homepage market table, the coin detail page and the
+// watchlist page itself (see <x-watchlist-star>) — registered once here
+// rather than duplicated per view like priceRow()/coinDetail() are, since
+// unlike those it's identical everywhere it appears. Optimistic: the star
+// flips immediately on click and only rolls back if the request actually
+// fails (free-plan limit, network error, ...).
+Alpine.data('watchlistStar', (cryptoId, initialFavorited, isAuthenticated, genericErrorMessage) => ({
+    favorited: initialFavorited,
+    pending: false,
+    errorMessage: '',
+    _errorTimer: null,
+
+    toggle() {
+        if (this.pending) return;
+
+        if (!isAuthenticated) {
+            window.location.href = '/register';
+            return;
+        }
+
+        const wasFavorited = this.favorited;
+        this.favorited = !wasFavorited;
+        this.pending = true;
+
+        fetch(wasFavorited ? `/watchlist/${cryptoId}` : '/watchlist', {
+            method: wasFavorited ? 'DELETE' : 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content,
+            },
+            body: wasFavorited ? null : JSON.stringify({ crypto_id: cryptoId }),
+        })
+        .then(async (res) => {
+            if (!res.ok) {
+                this.favorited = wasFavorited;
+                const data = await res.json().catch(() => ({}));
+                this._showError(data.message);
+                return;
+            }
+            window.dispatchEvent(new CustomEvent('watchlist-changed', {
+                detail: { cryptoId, favorited: this.favorited },
+            }));
+        })
+        .catch(() => {
+            this.favorited = wasFavorited;
+            this._showError();
+        })
+        .finally(() => { this.pending = false; });
+    },
+
+    _showError(message) {
+        this.errorMessage = message || genericErrorMessage;
+        clearTimeout(this._errorTimer);
+        this._errorTimer = setTimeout(() => { this.errorMessage = ''; }, 3500);
+    },
+}));
+
 // ── Analytics event helpers ────────────────────────────────────────────────
 // Every call is a no-op unless GA4 is actually loaded (i.e. consent was
 // granted and we're outside the local env — see loadGa4() above). In dev,
@@ -422,8 +550,7 @@ window.CryptoInfoAnalytics = {
         });
     },
 
-    // Placeholder — no newsletter form exists yet, kept here so the form can
-    // call this without any further analytics wiring once it's built.
+    // Called by <x-newsletter-signup-form> on a successful subscribe.
     trackNewsletterSignup({ placement } = {}) {
         this.track('newsletter_signup', {
             placement,

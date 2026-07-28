@@ -63,6 +63,7 @@
     <table class="w-full text-sm" aria-label="Cryptocurrency prices">
         <thead>
             <tr class="border-b border-slate-800 bg-slate-900/80 text-[11px] uppercase tracking-wider text-slate-500">
+                <th scope="col" class="px-2 py-3 w-8"><span class="sr-only">{{ __('watchlist.column_label') }}</span></th>
                 <th scope="col" class="px-4 py-3 text-right w-10">#</th>
                 <th scope="col" class="px-4 py-3 text-left min-w-[180px]">{{ __('table.name') }}</th>
                 <th scope="col" class="px-4 py-3 text-right">{{ __('table.price') }}</th>
@@ -90,6 +91,10 @@
                 aria-label="View {{ e($coin->name) }} price details"
                 onclick="window.location='{{ route('crypto.show', $coin->slug) }}'"
                 onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.location='{{ route('crypto.show', $coin->slug) }}';}">
+
+                <td class="px-2 py-3.5" onclick="event.stopPropagation()">
+                    <x-watchlist-star :crypto-id="$coin->id" :favorited="in_array($coin->id, $watchlistedIds)" />
+                </td>
 
                 <td class="px-4 py-3.5 text-right text-slate-500 font-mono text-xs">{{ $coin->market_cap_rank ?? '—' }}</td>
 

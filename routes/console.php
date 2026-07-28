@@ -51,3 +51,16 @@ Schedule::command('images:warm-coin-cache')
     ->withoutOverlapping()
     ->runInBackground()
     ->appendOutputTo(storage_path('logs/schedule-warm-coin-images.log'));
+
+// "Crypto Morning" digest — 07:00 UTC daily. This command only composes the
+// digest once and queues one job per confirmed subscriber (see
+// SendMorningNewsletterJob); actual delivery happens asynchronously via the
+// queue worker, so this stays fast regardless of list size. withoutOverlapping
+// guards against a slow previous run still queuing jobs when the next
+// day's fires.
+Schedule::command('newsletter:send-morning')
+    ->timezone('UTC')
+    ->dailyAt('07:00')
+    ->withoutOverlapping()
+    ->runInBackground()
+    ->appendOutputTo(storage_path('logs/schedule-newsletter-morning.log'));
