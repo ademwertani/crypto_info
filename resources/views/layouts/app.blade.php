@@ -96,8 +96,9 @@
               @js(session('newsletter_sent', false)) ? $store.newsletterPopup.subscribed() : $store.newsletterPopup.init(@js($isArticlePage))">
 
 {{-- Cointraffic — Unified code (loads all activated ad formats) --}}
-<script async src="https://appsha-prm.ctengine.io/js/script.js?wkey=ZKCx85AMWk"></script>
 
+      <script async src="https://appsha-prm.ctengine.io/js/script.js?wkey=fOs22AxjvB"></script>
+    
 {{-- ── Global ticker bar ─────────────────────────────────────────────────── --}}
 @include('partials.global-ticker')
 
