@@ -62,7 +62,35 @@ return [
 
     'groq' => [
         'api_key' => env('GROQ_API_KEY'),
-        'model' => env('GROQ_MODEL', 'llama-3.3-70b-versatile'),
+
+        // Groq retires models: llama-3.3-70b-versatile stopped answering on
+        // 16 August 2026 and took the AI news down with it. If that happens
+        // again, /admin shows it and https://console.groq.com/docs/deprecations
+        // names the replacement.
+        'model' => env('GROQ_MODEL') ?: 'openai/gpt-oss-120b',
+
+        // low | medium | high. gpt-oss models reason before answering, out
+        // of the same token budget: at the default effort half of the
+        // articles were cut off. Leave GROQ_REASONING_EFFORT blank for a
+        // model that doesn't reason, it would reject the parameter.
+        'reasoning_effort' => env('GROQ_REASONING_EFFORT', 'low'),
+
+        // Checks every news post against its source (NewsFactChecker).
+        // Deliberately a different model from the writer: gpt-oss misread a
+        // headline when writing, then approved its own misreading. If this
+        // one is retired, posts wait as drafts until it is changed.
+        'review_model' => env('GROQ_REVIEW_MODEL') ?: 'qwen/qwen3.8-27b',
+        'review_reasoning_effort' => env('GROQ_REVIEW_REASONING_EFFORT', 'none'),
+    ],
+
+    // Extension point for member "Sign in with Google" — not implemented
+    // yet (no laravel/socialite dependency, no /login/google route). The
+    // `members.google_id` column already exists to link an account once
+    // this is wired up. Blank until then; nothing reads these keys.
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect' => env('GOOGLE_REDIRECT_URI'),
     ],
 
 ];

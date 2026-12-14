@@ -9,9 +9,19 @@
     </ol>
 </nav>
 
-<div class="mb-6">
-    <h1 class="text-3xl font-extrabold text-white mb-2">{{ __('news.title') }}</h1>
-    <p class="text-slate-400">{{ __('news.subtitle') }}</p>
+<div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <div>
+        <h1 class="text-3xl font-extrabold text-white mb-2">{{ __('news.title') }}</h1>
+        <p class="text-slate-400">{{ __('news.subtitle') }}</p>
+    </div>
+    <div class="flex items-center gap-2">
+        <a href="{{ route('news.today') }}" class="rounded-lg border border-blue-800/40 bg-blue-950/20 px-3 py-1.5 text-xs font-medium text-blue-400 hover:bg-blue-900/30 transition">
+            {{ __('news.today_title') }} →
+        </a>
+        <a href="{{ route('news.archive') }}" class="rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-400 hover:border-slate-500 hover:text-white transition">
+            {{ __('news.archive_title') }}
+        </a>
+    </div>
 </div>
 
 {{-- Search --}}
@@ -28,37 +38,23 @@
     </div>
 </form>
 
-@if($news->isEmpty())
+@if($news->isEmpty() && $headlines->isEmpty())
     <div class="flex flex-col items-center justify-center gap-3 py-20 text-slate-500">
         <p class="font-medium">{{ __('news.no_results') }}</p>
     </div>
-@else
+@elseif($news->isNotEmpty())
 
 <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
     @foreach($news as $post)
-    <a href="{{ route('news.show', $post->slug) }}" class="glass rounded-2xl overflow-hidden group flex flex-col">
-        <div class="h-40 w-full bg-slate-800/60 overflow-hidden shrink-0">
-            @if($post->featured_image_url)
-                <img src="{{ $post->featured_image_url }}" alt="{{ e($post->title) }}"
-                     class="h-40 w-full object-cover group-hover:scale-105 transition-transform duration-300"
-                     width="400" height="160" loading="lazy">
-            @else
-                <div class="h-40 w-full flex items-center justify-center bg-gradient-to-br from-slate-800 to-slate-900 text-slate-600 text-xs font-semibold uppercase tracking-wider">
-                    CryptoInfo
-                </div>
-            @endif
-        </div>
-        <div class="p-5 flex flex-col flex-1">
-            <h2 class="font-bold text-white leading-snug mb-2 group-hover:text-blue-400 transition-colors">{{ $post->title }}</h2>
-            @if($post->excerpt)
-                <p class="text-sm text-slate-400 leading-relaxed line-clamp-3 mb-3">{{ $post->excerpt }}</p>
-            @endif
-            <div class="mt-auto flex items-center justify-between">
-                <p class="text-xs text-slate-600">{{ __('news.published_on') }} {{ optional($post->published_at)->format('M d, Y') }}</p>
-                <span class="text-xs font-medium text-blue-400 group-hover:underline">{{ __('news.read_more') }} →</span>
-            </div>
-        </div>
-    </a>
+        <x-content-card
+            :href="route('news.show', $post->slug)"
+            :title="$post->title"
+            :excerpt="$post->excerpt"
+            :category-label="$post->categoryLabel()"
+            :date="$post->published_at"
+            :reading-time="$post->reading_time"
+            :badge="$post->isBreaking() ? 'breaking' : null"
+        />
     @endforeach
 </div>
 
@@ -67,5 +63,7 @@
 </div>
 
 @endif
+
+<x-news-headlines :headlines="$headlines" />
 
 @endsection

@@ -86,36 +86,7 @@
     </div>
     @endif
 
-    @if($relatedCoins->isNotEmpty())
-    <div class="mt-8 glass rounded-2xl p-5">
-        <p class="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500">{{ __('guides.related_coins') }}</p>
-        <div class="flex flex-wrap gap-2">
-            @foreach($relatedCoins as $coin)
-                <a href="{{ route('crypto.show', $coin->slug) }}"
-                   class="flex items-center gap-2 rounded-lg border border-slate-700 px-3 py-2 text-sm text-slate-300 hover:border-blue-500 hover:text-white transition">
-                    @if($coin->image_url)
-                        <img src="{{ $coin->image_url }}" alt="{{ e($coin->name) }}" class="h-5 w-5 rounded-full" width="20" height="20" loading="lazy">
-                    @endif
-                    {{ $coin->name }}
-                    <span class="text-xs text-slate-500 uppercase">{{ $coin->symbol }}</span>
-                </a>
-            @endforeach
-        </div>
-    </div>
-    @endif
-
-    @if($relatedPages->isNotEmpty())
-    <div class="mt-8">
-        <p class="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-500">{{ __('guides.related_guides') }}</p>
-        <div class="grid gap-4 sm:grid-cols-3">
-            @foreach($relatedPages as $p)
-                <a href="{{ route('guides.show', $p->slug) }}" class="glass rounded-xl p-4 hover:border-blue-700/50 transition">
-                    <p class="font-semibold text-white text-sm leading-snug">{{ $p->h1 }}</p>
-                </a>
-            @endforeach
-        </div>
-    </div>
-    @endif
+    <x-related-content :page="$moneyPage" />
 
 </div>
 

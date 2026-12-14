@@ -2,10 +2,13 @@
 
 namespace App\Filament\Resources\AdFormats\Tables;
 
+use App\Models\AdFormat;
+use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -41,6 +44,20 @@ class AdFormatsTable
                 ]),
             ])
             ->recordActions([
+                Action::make('publish')
+                    ->label('Publish')
+                    ->icon(Heroicon::OutlinedEye)
+                    ->color('success')
+                    ->visible(fn (AdFormat $record): bool => $record->status !== 'published')
+                    ->action(fn (AdFormat $record) => $record->update(['status' => 'published'])),
+
+                Action::make('unpublish')
+                    ->label('Unpublish')
+                    ->icon(Heroicon::OutlinedEyeSlash)
+                    ->color('gray')
+                    ->visible(fn (AdFormat $record): bool => $record->status === 'published')
+                    ->action(fn (AdFormat $record) => $record->update(['status' => 'draft'])),
+
                 EditAction::make(),
                 DeleteAction::make(),
             ])

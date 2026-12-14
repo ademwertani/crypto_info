@@ -10,6 +10,7 @@ use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Str;
@@ -17,19 +18,19 @@ use Illuminate\Support\Str;
 class MoneyPageForm
 {
     private const TYPES = [
-        'buy_asset'       => 'Buy Asset',
-        'best_list'       => 'Best List',
+        'buy_asset' => 'Buy Asset',
+        'best_list' => 'Best List',
         'exchange_review' => 'Exchange Review',
-        'wallet_review'   => 'Wallet Review',
-        'how_to'          => 'How To',
-        'comparison'      => 'Comparison',
+        'wallet_review' => 'Wallet Review',
+        'how_to' => 'How To',
+        'comparison' => 'Comparison',
     ];
 
     private const NETWORKS = [
         'binance' => 'Binance',
-        'bybit'   => 'Bybit',
-        'okx'     => 'OKX',
-        'other'   => 'Other',
+        'bybit' => 'Bybit',
+        'okx' => 'OKX',
+        'other' => 'Other',
     ];
 
     public static function configure(Schema $schema): Schema
@@ -68,9 +69,13 @@ class MoneyPageForm
                             ->datalist(fn () => MoneyPage::query()->whereNotNull('cluster')->distinct()->pluck('cluster')->all())
                             ->helperText('Silo/topic used for internal linking, e.g. "exchanges", "wallets".'),
 
+                        Toggle::make('is_pillar')
+                            ->label('Pillar page for this cluster')
+                            ->helperText('Only one pillar per cluster+locale. Turning this on automatically unsets any other pillar in the same cluster. The pillar gets a "hub" block linking every satellite; satellites link back to the pillar.'),
+
                         Select::make('status')
                             ->options([
-                                'draft'     => 'Draft',
+                                'draft' => 'Draft',
                                 'in_review' => 'In review',
                                 'published' => 'Published',
                             ])
@@ -164,7 +169,7 @@ class MoneyPageForm
                             ->label('Related coins')
                             ->multiple()
                             ->searchable()
-                            ->options(fn () => Cryptocurrency::query()->orderBy('market_cap_rank')->limit(250)->pluck('name', 'id'))
+                            ->options(fn () => Cryptocurrency::query()->orderByDesc('is_active')->orderBy('market_cap_rank')->pluck('name', 'id'))
                             ->helperText('Shown as "Related coins" on the page.'),
 
                         Select::make('related_page_ids')

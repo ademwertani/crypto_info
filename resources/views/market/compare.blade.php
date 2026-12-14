@@ -87,6 +87,7 @@
 
     {{-- Live price cards --}}
     <div class="grid grid-cols-2 gap-4 mb-6 animate-fade-in-delay-1"
+         data-live-price
          x-data="compareCoins('{{ $a->slug }}', {{ (float)$a->current_price }}, {{ $chgA }}, '{{ $b->slug }}', {{ (float)$b->current_price }}, {{ $chgB }})"
          x-init="init()">
 
@@ -178,7 +179,10 @@
         </div>
 
         {{-- Chart canvas --}}
-        <div id="compare-chart" class="w-full h-[380px]"></div>
+        <div class="relative">
+            <p id="cmp-note" role="status" class="pointer-events-none absolute start-5 top-3 z-10 max-w-[70%] text-xs text-slate-500"></p>
+            <div id="compare-chart" class="w-full h-[380px]"></div>
+        </div>
     </div>
 
     {{-- Metrics comparison table --}}
@@ -323,9 +327,8 @@
 @endsection
 
 @push('scripts')
-<script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"
-        integrity="sha384-OK7vELvjHdhUFi31JYioPIcRHTROLdcDa6ZsNWgvgLaKj+9JqhU0Ad8g4wz3CXjA"
-        crossorigin="anonymous"></script>
+{{-- Same bundle as the coin page, see resources/js/coin-chart.js. --}}
+@vite(['resources/js/coin-chart.js'])
 <script>
 // ── Alpine: live prices for both coins ───────────────────────────────────
 function compareCoins(slugA, initPriceA, initChgA, slugB, initPriceB, initChgB) {
@@ -335,20 +338,25 @@ function compareCoins(slugA, initPriceA, initChgA, slugB, initPriceB, initChgB) 
         _timerA: null, _timerB: null,
 
         init() {
-            this.$watch('$store.liveprices.prices', prices => {
-                const la = prices[this.slugA];
+            // Two scoped watches, not one deep watch on the whole shared
+            // prices object — same fix, same reason, as priceRow() in
+            // crypto/index.blade.php and coinDetail() in crypto/show.blade.php:
+            // deep:true on the shared store re-runs on every tick for ANY
+            // of the ~65 subscribed pairs, not just slugA/slugB.
+            this.$watch(`$store.liveprices.prices['${this.slugA}']`, (la) => {
                 if (la && la.price !== this._priceA) {
                     this._doFlash('A', la.price > this._priceA);
                     this._priceA = la.price;
                     this._chgA   = la.change_24h;
                 }
-                const lb = prices[this.slugB];
+            });
+            this.$watch(`$store.liveprices.prices['${this.slugB}']`, (lb) => {
                 if (lb && lb.price !== this._priceB) {
                     this._doFlash('B', lb.price > this._priceB);
                     this._priceB = lb.price;
                     this._chgB   = lb.change_24h;
                 }
-            }, { deep: true });
+            });
         },
 
         _doFlash(coin, up) {
@@ -383,12 +391,12 @@ function compareCoins(slugA, initPriceA, initChgA, slugB, initPriceB, initChgB) 
 // ── Compare chart ─────────────────────────────────────────────────────────
 const SLUG_A   = '{{ $a->slug }}';
 const SLUG_B   = '{{ $b->slug }}';
-const CGBASE   = 'https://api.coingecko.com/api/v3';
 const TF_DAYS  = { '1W': 7, '1M': 30, '3M': 90, '1Y': 365 };
 
 let cmpChart, seriesA, seriesB;
 let currentMode = 'overlay';
 let currentDays = 7;
+let chartRetry  = null;
 
 function initCompareChart() {
     const el = document.getElementById('compare-chart');
@@ -455,40 +463,47 @@ function initCompareChart() {
 async function loadChartData() {
     const days = currentDays;
     const interval = days <= 7 ? 'hourly' : 'daily';
+    let pricesA = [], pricesB = [], note = '';
+
+    clearTimeout(chartRetry);
+
     try {
-        const [rA, rB] = await Promise.all([
-            fetch(`${CGBASE}/coins/${SLUG_A}/market_chart?vs_currency=usd&days=${days}&interval=${interval}`),
-            fetch(`${CGBASE}/coins/${SLUG_B}/market_chart?vs_currency=usd&days=${days}&interval=${interval}`),
+        const [a, b] = await Promise.all([
+            loadPriceHistory(SLUG_A, days, { interval }),
+            loadPriceHistory(SLUG_B, days, { interval }),
         ]);
-        const [dA, dB] = await Promise.all([rA.json(), rB.json()]);
-
-        const pricesA = (dA.prices || []).map(p => [Math.floor(p[0]/1000), p[1]]);
-        const pricesB = (dB.prices || []).map(p => [Math.floor(p[0]/1000), p[1]]);
-
-        if (currentMode === 'overlay') {
-            // Normalize both to % return from first data point
-            const base0A = pricesA[0]?.[1] ?? 1;
-            const base0B = pricesB[0]?.[1] ?? 1;
-            seriesA.setData(pricesA.map(([t,v]) => ({ time: t, value: parseFloat(((v/base0A-1)*100).toFixed(4)) })));
-            seriesB.setData(pricesB.map(([t,v]) => ({ time: t, value: parseFloat(((v/base0B-1)*100).toFixed(4)) })));
-
-            // Show single right axis (% scale)
-            cmpChart.applyOptions({ rightPriceScale: { visible: true }, leftPriceScale: { visible: false } });
-            seriesA.applyOptions({ priceScaleId: 'right' });
-            seriesB.applyOptions({ priceScaleId: 'right' });
-        } else {
-            // Dual scale: A on right, B on left
-            cmpChart.applyOptions({ rightPriceScale: { visible: true }, leftPriceScale: { visible: true } });
-            seriesA.applyOptions({ priceScaleId: 'right' });
-            seriesB.applyOptions({ priceScaleId: 'left' });
-            seriesA.setData(pricesA.map(([t,v]) => ({ time: t, value: v })));
-            seriesB.setData(pricesB.map(([t,v]) => ({ time: t, value: v })));
-        }
-
-        cmpChart.timeScale().fitContent();
+        [pricesA, pricesB] = [a.prices, b.prices];
     } catch (err) {
         console.warn('[Compare] Chart fetch error:', err.message);
+        note       = @js(__('chart.unavailable'));
+        chartRetry = setTimeout(loadChartData, 60000);
     }
+
+    // Another period was chosen in the meantime: its data is on the way.
+    if (days !== currentDays) return;
+
+    document.getElementById('cmp-note').textContent = note;
+
+    if (currentMode === 'overlay') {
+        // Normalize both to % return from first data point
+        const percent = prices => prices.map(({ time, value }) => ({ time, value: parseFloat(((value / prices[0].value - 1) * 100).toFixed(4)) }));
+        seriesA.setData(percent(pricesA));
+        seriesB.setData(percent(pricesB));
+
+        // Show single right axis (% scale)
+        cmpChart.applyOptions({ rightPriceScale: { visible: true }, leftPriceScale: { visible: false } });
+        seriesA.applyOptions({ priceScaleId: 'right' });
+        seriesB.applyOptions({ priceScaleId: 'right' });
+    } else {
+        // Dual scale: A on right, B on left
+        cmpChart.applyOptions({ rightPriceScale: { visible: true }, leftPriceScale: { visible: true } });
+        seriesA.applyOptions({ priceScaleId: 'right' });
+        seriesB.applyOptions({ priceScaleId: 'left' });
+        seriesA.setData(pricesA);
+        seriesB.setData(pricesB);
+    }
+
+    cmpChart.timeScale().fitContent();
 }
 
 function setMode(mode) {
@@ -513,8 +528,11 @@ function setTf(tf) {
     loadChartData();
 }
 
-initCompareChart();
-loadChartData();
+// The chart library is a module, which runs after this script.
+window.addEventListener('lightweight-charts-ready', () => {
+    initCompareChart();
+    loadChartData();
+}, { once: true });
 
 function coinChooser(allCoins) {
     return {

@@ -4,11 +4,21 @@ namespace App\Services;
 
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Log;
+use Throwable;
 
+/**
+ * The one place that talks to CoinGecko. Failures are logged and shown in
+ * /admin by IntegrationMonitor; callers get an empty array.
+ */
 class CryptoApiService
 {
+    private const MAX_ATTEMPTS = 3;
+
+    // CoinGecko counts calls per minute, so one minute is always enough.
+    private const MAX_WAIT_SECONDS = 65;
+
     private string $baseUrl;
 
     public function __construct()
@@ -54,37 +64,14 @@ class CryptoApiService
      */
     public function fetchMarkets(int $page = 1, int $perPage = 250): array
     {
-        try {
-            $apiKey = config('services.coingecko.api_key', '');
-            $headers = ['User-Agent' => 'CryptoInfo/1.0 (contact@cryptoinfo.dev)', 'Accept' => 'application/json'];
-            if ($apiKey) {
-                $headers['x-cg-demo-api-key'] = $apiKey;
-            }
-            $response = Http::timeout(15)
-                ->retry(2, 1000)
-                ->withHeaders($headers)
-                ->get("{$this->baseUrl}/coins/markets", [
-                    'vs_currency'            => 'usd',
-                    'order'                  => 'market_cap_desc',
-                    'per_page'               => $perPage,
-                    'page'                   => $page,
-                    'price_change_percentage'=> '1h,24h,7d',
-                    'sparkline'              => 'true',
-                ]);
-
-            $response->throw();
-
-            return $response->json() ?? [];
-        } catch (ConnectionException $e) {
-            Log::error('CoinGecko connection error', ['message' => $e->getMessage()]);
-        } catch (RequestException $e) {
-            Log::error('CoinGecko HTTP error', [
-                'status'  => $e->response->status(),
-                'message' => $e->getMessage(),
-            ]);
-        }
-
-        return [];
+        return $this->get('/coins/markets', [
+            'vs_currency' => 'usd',
+            'order' => 'market_cap_desc',
+            'per_page' => $perPage,
+            'page' => $page,
+            'price_change_percentage' => '1h,24h,7d',
+            'sparkline' => 'true',
+        ]);
     }
 
     /**
@@ -94,33 +81,104 @@ class CryptoApiService
      */
     public function fetchCoinDetail(string $id): array
     {
+        return $this->get("/coins/{$id}", [
+            'localization' => 'false',
+            'tickers' => 'false',
+            'market_data' => 'false',
+            'community_data' => 'false',
+            'developer_data' => 'false',
+        ]);
+    }
+
+    /**
+     * Figures for the whole market.
+     *
+     * @param  bool  $patient  False when a visitor is waiting for the page.
+     * @return array<string, mixed>
+     */
+    public function fetchGlobal(bool $patient = true): array
+    {
+        return (array) ($this->get('/global', patient: $patient)['data'] ?? []);
+    }
+
+    /**
+     * @param  array<string, string|int>  $query
+     * @param  bool  $patient  Retry, and wait when CoinGecko asks to slow down.
+     * @return array<int|string, mixed> Empty when the call failed.
+     */
+    private function get(string $path, array $query = [], bool $patient = true): array
+    {
+        $key = config('services.coingecko.api_key');
+
         try {
-            $apiKey2  = config('services.coingecko.api_key', '');
-            $headers2 = ['User-Agent' => 'CryptoInfo/1.0 (contact@cryptoinfo.dev)', 'Accept' => 'application/json'];
-            if ($apiKey2) {
-                $headers2['x-cg-demo-api-key'] = $apiKey2;
-            }
-            $response = Http::timeout(15)
-                ->withHeaders($headers2)
-                ->get("{$this->baseUrl}/coins/{$id}", [
-                    'localization'   => 'false',
-                    'tickers'        => 'false',
-                    'market_data'    => 'false',
-                    'community_data' => 'false',
-                    'developer_data' => 'false',
-                ]);
-
-            $response->throw();
-
-            return $response->json() ?? [];
+            $response = Http::baseUrl($this->baseUrl)
+                ->withUserAgent('CryptoInfo/1.0')
+                ->withHeaders(filled($key) ? ['x-cg-demo-api-key' => $key] : [])
+                ->acceptJson()
+                ->connectTimeout(5)
+                ->timeout($patient ? 20 : 6)
+                ->retry(
+                    $patient ? self::MAX_ATTEMPTS : 1,
+                    fn (int $attempt, Throwable $e): int => $this->retryDelayMs($attempt, $e),
+                    fn (Throwable $e): bool => $this->isTransient($e),
+                )
+                ->get($path, $query)
+                ->throw();
         } catch (ConnectionException $e) {
-            Log::error('CoinGecko connection error (detail)', ['message' => $e->getMessage()]);
+            return $this->failed('Could not connect to CoinGecko: '.$e->getMessage());
         } catch (RequestException $e) {
-            Log::error('CoinGecko HTTP error (detail)', [
-                'status'  => $e->response->status(),
-                'message' => $e->getMessage(),
-            ]);
+            return $this->failed($this->explain($e->response));
         }
+
+        $data = $response->json();
+
+        if (! is_array($data) || $data === []) {
+            return $this->failed('CoinGecko answered without any data.');
+        }
+
+        IntegrationMonitor::success('coingecko');
+
+        return $data;
+    }
+
+    private function isTransient(Throwable $e): bool
+    {
+        return $e instanceof ConnectionException || ($e instanceof RequestException && (
+            $e->response->status() >= 500
+            || ($e->response->status() === 429 && $this->retryAfter($e->response) <= self::MAX_WAIT_SECONDS)
+        ));
+    }
+
+    private function retryDelayMs(int $attempt, Throwable $e): int
+    {
+        return $e instanceof RequestException && $e->response->status() === 429
+            ? ($this->retryAfter($e->response) + 1) * 1000
+            : 1500 * $attempt;
+    }
+
+    private function retryAfter(Response $response): int
+    {
+        $header = $response->header('retry-after');
+
+        return is_numeric($header) ? (int) ceil((float) $header) : 30;
+    }
+
+    private function explain(Response $response): string
+    {
+        $details = $response->json('status.error_message') ?? $response->json('error');
+        $message = "CoinGecko answered {$response->status()}".(is_string($details) ? ": {$details}" : '.');
+
+        return match ($response->status()) {
+            429 => $message.' Too many requests: a free demo key in COINGECKO_API_KEY raises the limit.',
+            401, 403 => $message.' Check COINGECKO_API_KEY.',
+            default => $message,
+        };
+    }
+
+    /** @return array{} */
+    private function failed(string $message): array
+    {
+        IntegrationMonitor::failure('coingecko', $message);
 
         return [];
     }

@@ -2,62 +2,50 @@
 
 namespace App\Console\Commands;
 
-use App\Models\News;
 use App\Services\AiSummaryService;
-use App\Services\NewsApiService;
+use App\Services\NewsImportService;
+use App\Services\ScheduledTaskMonitor;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\Cache;
 
 #[Signature('app:fetch-news')]
-#[Description('Fetch latest crypto news from RSS and store in DB')]
+#[Description('Import new items from the publishers\' RSS feeds (shown as headlines on /news, raw material for news:generate)')]
 class FetchNews extends Command
 {
-    public function handle(NewsApiService $api, AiSummaryService $ai): int
+    public function handle(NewsImportService $importer, AiSummaryService $ai): int
     {
         $this->info('Fetching news from RSS…');
 
-        if (! class_exists(\App\Models\News::class)) {
-            $this->error('News model is not available.');
-            return self::FAILURE;
+        $result = $importer->import();
+
+        foreach ($result['feed_errors'] as $source => $error) {
+            $this->warn("{$source}: {$error}");
         }
 
-        $articles = $api->fetchLatest(limit: 30);
-
-        if (empty($articles)) {
-            $this->warn('No articles returned.');
-            return self::SUCCESS;
-        }
-
-        $inserted = 0;
-
-        foreach ($articles as $article) {
-            $exists = News::where('slug', $article['slug'])->exists();
-            if ($exists) continue;
-
-            $summary = null;
-            try {
-                $summary = $ai->summarizeNews($article['title'], $article['summary']);
-            } catch (\Throwable $e) {
-                $this->warn('AI summary skipped: ' . $e->getMessage());
+        // After saving, never before: a slow or failing AI must not delay
+        // or lose the import itself.
+        foreach ($result['new'] as $item) {
+            if (! $ai->isAvailable()) {
+                break;
             }
 
-            if ($summary) {
-                $article['ai_summary'] = $summary;
+            if ($summary = $ai->summarizeNews($item->title, $item->summary)) {
+                $item->update(['ai_summary' => $summary]);
             }
-
-            News::create($article);
-            $inserted++;
         }
 
-        // Bust news caches
-        for ($p = 1; $p <= 3; $p++) {
-            Cache::forget("news_page_{$p}");
-        }
+        $message = "Imported {$result['new']->count()} new items, {$result['known']} already known, {$result['failed']} refused by the database.";
+        $this->info($message);
 
-        $this->info("Inserted {$inserted} new articles.");
+        $errors = $result['feed_errors'];
+        ScheduledTaskMonitor::describe('app:fetch-news', $errors === [] ? $message : $message.' '.implode(' ', $errors));
 
-        return self::SUCCESS;
+        // One feed down is a warning, the others still delivered. All of
+        // them down, or nothing savable, means /news has stopped moving.
+        $allFeedsFailed = count($errors) >= count((array) config('news.feeds'));
+        $nothingSaved = $result['failed'] > 0 && $result['new']->isEmpty();
+
+        return $allFeedsFailed || $nothingSaved ? self::FAILURE : self::SUCCESS;
     }
 }

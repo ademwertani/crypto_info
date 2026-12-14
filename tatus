@@ -1,0 +1,343 @@
+ .claude/scheduled_tasks.lock                       |    1 [32m+[m
+ .env.example                                       |  110 [32m+[m[31m-[m
+ .gitignore                                         |    1 [32m+[m
+ CLAUDE.md                                          |   32 [32m+[m[31m-[m
+ app/Actions/Fortify/CreateNewMember.php            |   44 [32m+[m
+ app/Actions/Fortify/PasswordValidationRules.php    |   19 [32m+[m
+ app/Actions/Fortify/ResetMemberPassword.php        |   31 [32m+[m
+ app/Actions/Fortify/UpdateMemberPassword.php       |   37 [32m+[m
+ .../Fortify/UpdateMemberProfileInformation.php     |   59 [32m+[m
+ app/Console/Commands/CheckApis.php                 |  214 [32m+[m
+ app/Console/Commands/FetchCryptoData.php           |  247 [32m+[m[31m-[m
+ app/Console/Commands/FetchNews.php                 |   60 [32m+[m[31m-[m
+ app/Console/Commands/GenerateArticles.php          |   68 [32m+[m[31m-[m
+ app/Console/Commands/GenerateNewsPosts.php         |  171 [32m+[m[31m-[m
+ app/Console/Commands/GeneratePages.php             |  125 [32m+[m[31m-[m
+ app/Console/Commands/SendMorningNewsletter.php     |   57 [32m+[m
+ app/Console/Commands/SeoInternalLinks.php          |   43 [32m+[m
+ app/Console/Commands/WarmCoinImageCache.php        |   55 [32m+[m
+ app/Exceptions/GroqApiException.php                |   45 [32m+[m
+ app/Exceptions/OpenAiApiException.php              |   29 [32m+[m
+ app/Filament/Pages/NewsletterDashboard.php         |   51 [32m+[m
+ .../Widgets/NewsletterBatchOverview.php            |   59 [32m+[m
+ .../Widgets/NewsletterRecentBatchesTable.php       |   64 [32m+[m
+ .../Resources/AdFormats/Tables/AdFormatsTable.php  |   17 [32m+[m
+ .../Resources/Articles/ArticleResource.php         |   18 [32m+[m
+ .../Resources/Articles/Schemas/ArticleForm.php     |   29 [32m+[m[31m-[m
+ .../Resources/Articles/Tables/ArticlesTable.php    |   17 [32m+[m[31m-[m
+ .../Resources/MoneyPages/Schemas/MoneyPageForm.php |   25 [32m+[m[31m-[m
+ .../MoneyPages/Tables/MoneyPagesTable.php          |   13 [32m+[m
+ app/Filament/Resources/News/NewsResource.php       |   66 [32m+[m
+ app/Filament/Resources/News/Pages/ListNews.php     |   36 [32m+[m
+ app/Filament/Resources/News/Schemas/NewsForm.php   |   60 [32m+[m
+ app/Filament/Resources/News/Tables/NewsTable.php   |  181 [32m+[m
+ .../Resources/NewsPosts/NewsPostResource.php       |   18 [32m+[m
+ .../Resources/NewsPosts/Schemas/NewsPostForm.php   |   62 [32m+[m[31m-[m
+ .../Resources/NewsPosts/Tables/NewsPostsTable.php  |   42 [32m+[m[31m-[m
+ .../Tables/PlatformComparisonsTable.php            |   20 [32m+[m
+ .../Resources/Platforms/Schemas/PlatformForm.php   |   23 [32m+[m
+ .../Resources/Platforms/Tables/PlatformsTable.php  |   22 [32m+[m
+ .../Resources/Redirects/Pages/CreateRedirect.php   |   11 [32m+[m
+ .../Resources/Redirects/Pages/EditRedirect.php     |   19 [32m+[m
+ .../Resources/Redirects/Pages/ListRedirects.php    |   19 [32m+[m
+ .../Resources/Redirects/RedirectResource.php       |   57 [32m+[m
+ .../Resources/Redirects/Schemas/RedirectForm.php   |   50 [32m+[m
+ .../Resources/Redirects/Tables/RedirectsTable.php  |   59 [32m+[m
+ .../Subscribers/Pages/ListSubscribers.php          |   26 [32m+[m
+ .../Subscribers/Schemas/SubscriberForm.php         |   31 [32m+[m
+ .../Resources/Subscribers/SubscriberResource.php   |   71 [32m+[m
+ .../Subscribers/Tables/SubscribersTable.php        |  112 [32m+[m
+ .../Widgets/SubscriberStatsOverview.php            |   47 [32m+[m
+ app/Filament/Support/QualityReview.php             |   79 [32m+[m
+ app/Filament/Widgets/IntegrationsOverview.php      |   67 [32m+[m
+ app/Filament/Widgets/ScheduledTasksOverview.php    |   83 [32m+[m
+ app/Filament/Widgets/SeoHealthOverview.php         |    2 [32m+[m
+ app/Filament/Widgets/SeoTopIssuesTable.php         |    4 [32m+[m
+ app/Filament/Widgets/SiteOverview.php              |    2 [32m+[m[31m-[m
+ app/Http/Controllers/AccountController.php         |   57 [32m+[m
+ app/Http/Controllers/Api/CoinController.php        |   25 [32m+[m
+ app/Http/Controllers/ArticleController.php         |   62 [32m+[m[31m-[m
+ app/Http/Controllers/Auth/AuthViewController.php   |   54 [32m+[m
+ app/Http/Controllers/CompareController.php         |    3 [32m+[m[31m-[m
+ app/Http/Controllers/CryptoController.php          |  199 [32m+[m[31m-[m
+ app/Http/Controllers/MarketController.php          |   17 [32m+[m[31m-[m
+ app/Http/Controllers/MoneyPageController.php       |   22 [32m+[m[31m-[m
+ app/Http/Controllers/NewsController.php            |  157 [32m+[m[31m-[m
+ app/Http/Controllers/SitemapController.php         |   21 [32m+[m[31m-[m
+ app/Http/Controllers/SubscriberController.php      |  158 [32m+[m
+ app/Http/Controllers/WatchlistController.php       |  145 [32m+[m
+ app/Jobs/SendMorningNewsletterJob.php              |   82 [32m+[m
+ app/Listeners/RecordScheduledTaskStatus.php        |   25 [32m+[m
+ app/Mail/CryptoMorningDigestMail.php               |   44 [32m+[m
+ app/Mail/Member/ResetMemberPasswordMail.php        |   26 [32m+[m
+ app/Mail/Member/VerifyMemberEmailMail.php          |   26 [32m+[m
+ app/Mail/SubscriberConfirmationMail.php            |   25 [32m+[m
+ app/Models/Article.php                             |   59 [32m+[m[31m-[m
+ app/Models/Concerns/HasQualityReview.php           |   41 [32m+[m
+ app/Models/Concerns/HasTableOfContents.php         |  105 [32m+[m
+ app/Models/Concerns/HasUniqueSlug.php              |    5 [32m+[m[31m-[m
+ app/Models/Cryptocurrency.php                      |   73 [32m+[m[31m-[m
+ app/Models/JobBatch.php                            |   98 [32m+[m
+ app/Models/Member.php                              |   67 [32m+[m
+ app/Models/MoneyPage.php                           |   91 [32m+[m[31m-[m
+ app/Models/News.php                                |  107 [32m+[m[31m-[m
+ app/Models/NewsPost.php                            |  104 [32m+[m[31m-[m
+ app/Models/Platform.php                            |   42 [32m+[m
+ app/Models/Redirect.php                            |   69 [32m+[m
+ app/Models/Subscriber.php                          |   73 [32m+[m
+ app/Models/Watchlist.php                           |   23 [32m+[m
+ app/Policies/MemberPolicy.php                      |   29 [32m+[m
+ app/Policies/SubscriberPolicy.php                  |   47 [32m+[m
+ app/Policies/WatchlistPolicy.php                   |   31 [32m+[m
+ app/Providers/AppServiceProvider.php               |   17 [32m+[m
+ app/Providers/Filament/AdminPanelProvider.php      |    6 [32m+[m
+ app/Providers/FortifyServiceProvider.php           |   36 [32m+[m
+ app/Services/AffiliateExchangeService.php          |   49 [32m+[m
+ app/Services/AiContentChecker.php                  |  449 [32m++[m
+ app/Services/AiHtmlSanitizer.php                   |   69 [32m+[m
+ app/Services/AiSummaryService.php                  |  129 [32m+[m[31m-[m
+ app/Services/ArticleGeneratorService.php           |  188 [32m+[m[31m-[m
+ app/Services/ClusterSiloService.php                |  114 [32m+[m
+ app/Services/CoinExplanationService.php            |  224 [32m+[m
+ app/Services/CoinImageCacheService.php             |  160 [32m+[m
+ app/Services/CryptoApiService.php                  |  168 [32m+[m[31m-[m
+ app/Services/CryptoMorningDigestService.php        |   67 [32m+[m
+ app/Services/GlobalMarketService.php               |  224 [32m+[m[31m-[m
+ app/Services/GroqClient.php                        |  194 [32m+[m
+ app/Services/IntegrationMonitor.php                |  102 [32m+[m
+ app/Services/InternalLinkAuditor.php               |  273 [32m++[m
+ app/Services/MoneyPageGeneratorService.php         |   71 [32m+[m[31m-[m
+ app/Services/NewsApiService.php                    |  177 [32m+[m[31m-[m
+ app/Services/NewsFactChecker.php                   |  162 [32m+[m
+ app/Services/NewsImportService.php                 |   74 [32m+[m
+ app/Services/NewsPipelineService.php               |  222 [32m+[m
+ app/Services/NewsPostGeneratorService.php          |  286 [32m+[m[31m-[m
+ app/Services/OpenAiClient.php                      |  183 [32m+[m
+ app/Services/ScheduledTaskMonitor.php              |   92 [32m+[m
+ app/Services/SeoAuditor.php                        |   75 [32m+[m[31m-[m
+ app/Services/SeoService.php                        |  494 [32m+[m[31m-[m
+ app/Services/Support/InternalLinkParser.php        |   91 [32m+[m
+ app/View/Components/AffiliateCta.php               |   51 [32m+[m
+ app/View/Components/RelatedContent.php             |   82 [32m+[m
+ bootstrap/providers.php                            |    1 [32m+[m
+ composer.json                                      |   19 [32m+[m[31m-[m
+ composer.lock                                      | 4917 [32m+++++++++++++++[m[31m-----[m
+ config/affiliate_cta.php                           |   19 [32m+[m
+ config/ai.php                                      |   32 [32m+[m
+ config/auth.php                                    |   28 [32m+[m[31m-[m
+ config/blog_pipeline.php                           |    5 [32m+[m
+ config/fortify.php                                 |  160 [32m+[m
+ config/money_pages.php                             |  178 [32m+[m
+ config/money_pages_pipeline.php                    |   88 [31m-[m
+ config/news.php                                    |   48 [32m+[m
+ config/openai.php                                  |   35 [32m+[m
+ config/services.php                                |   30 [32m+[m[31m-[m
+ config/watchlist.php                               |   10 [32m+[m
+ cryptoinfo.zip                                     |  Bin [31m68797360[m -> [32m0[m bytes
+ database/factories/MemberFactory.php               |   35 [32m+[m
+ ...1_drop_featured_image_from_news_posts_table.php |   32 [32m+[m
+ ...3_010000_add_is_pillar_to_money_pages_table.php |   29 [32m+[m
+ .../2026_07_23_020000_create_redirects_table.php   |   29 [32m+[m
+ ...0000_add_coin_cta_fields_to_platforms_table.php |   38 [32m+[m
+ ...00_add_editorial_fields_to_news_posts_table.php |   66 [32m+[m
+ ...001_add_faq_and_takeaways_to_articles_table.php |   34 [32m+[m
+ .../2026_07_27_000000_create_subscribers_table.php |   35 [32m+[m
+ .../2026_07_27_100000_create_members_table.php     |   36 [32m+[m
+ ...1_create_member_password_reset_tokens_table.php |   22 [32m+[m
+ .../2026_07_27_200000_create_watchlists_table.php  |   33 [32m+[m
+ ...13_000000_add_pipeline_fields_to_news_table.php |  123 [32m+[m
+ ...0001_add_quality_fields_to_news_posts_table.php |   91 [32m+[m
+ ...000002_add_quality_fields_to_articles_table.php |   32 [32m+[m
+ ...003_add_is_active_to_cryptocurrencies_table.php |   51 [32m+[m
+ database/seeders/PlatformSeeder.php                |   26 [32m+[m
+ deploy/HOSTINGER.md                                |  218 [32m+[m
+ deploy/hostinger.env.example                       |   92 [32m+[m
+ lang/ar.json                                       |  291 [32m+[m[31m-[m
+ lang/de.json                                       |  291 [32m+[m[31m-[m
+ lang/en.json                                       |  291 [32m+[m[31m-[m
+ lang/es.json                                       |  291 [32m+[m[31m-[m
+ lang/fr.json                                       |  291 [32m+[m[31m-[m
+ lang/pt.json                                       |  291 [32m+[m[31m-[m
+ package-lock.json                                  |  605 [32m++[m[31m-[m
+ package.json                                       |    3 [32m+[m
+ phpunit.xml                                        |   13 [32m+[m
+ public/.htaccess                                   |   23 [32m+[m
+ public/css/filament/filament/app.css               |    2 [32m+[m[31m-[m
+ public/fonts/cairo-300-normal-arabic.woff2         |  Bin [31m0[m -> [32m30896[m bytes
+ public/fonts/cairo-300-normal-latin-ext.woff2      |  Bin [31m0[m -> [32m16648[m bytes
+ public/fonts/cairo-300-normal-latin.woff2          |  Bin [31m0[m -> [32m33820[m bytes
+ public/fonts/cairo-400-normal-arabic.woff2         |  Bin [31m0[m -> [32m30896[m bytes
+ public/fonts/cairo-400-normal-latin-ext.woff2      |  Bin [31m0[m -> [32m16648[m bytes
+ public/fonts/cairo-400-normal-latin.woff2          |  Bin [31m0[m -> [32m33820[m bytes
+ public/fonts/cairo-500-normal-arabic.woff2         |  Bin [31m0[m -> [32m30896[m bytes
+ public/fonts/cairo-500-normal-latin-ext.woff2      |  Bin [31m0[m -> [32m16648[m bytes
+ public/fonts/cairo-500-normal-latin.woff2          |  Bin [31m0[m -> [32m33820[m bytes
+ public/fonts/cairo-600-normal-arabic.woff2         |  Bin [31m0[m -> [32m30896[m bytes
+ public/fonts/cairo-600-normal-latin-ext.woff2      |  Bin [31m0[m -> [32m16648[m bytes
+ public/fonts/cairo-600-normal-latin.woff2          |  Bin [31m0[m -> [32m33820[m bytes
+ public/fonts/cairo-700-normal-arabic.woff2         |  Bin [31m0[m -> [32m30896[m bytes
+ public/fonts/cairo-700-normal-latin-ext.woff2      |  Bin [31m0[m -> [32m16648[m bytes
+ public/fonts/cairo-700-normal-latin.woff2          |  Bin [31m0[m -> [32m33820[m bytes
+ public/fonts/cairo-800-normal-arabic.woff2         |  Bin [31m0[m -> [32m30896[m bytes
+ public/fonts/cairo-800-normal-latin-ext.woff2      |  Bin [31m0[m -> [32m16648[m bytes
+ public/fonts/cairo-800-normal-latin.woff2          |  Bin [31m0[m -> [32m33820[m bytes
+ public/fonts/filament/filament/inter/index.css     |    2 [32m+[m[31m-[m
+ .../inter-cyrillic-ext-wght-normal-SP7Z6XGK.woff2  |  Bin [31m0[m -> [32m25668[m bytes
+ .../inter-cyrillic-wght-normal-DR6K5BQD.woff2      |  Bin [31m0[m -> [32m18860[m bytes
+ .../inter-greek-ext-wght-normal-A2J6H3EX.woff2     |  Bin [31m0[m -> [32m11180[m bytes
+ .../inter/inter-greek-wght-normal-ZABHMKQG.woff2   |  Bin [31m0[m -> [32m18688[m bytes
+ .../inter-latin-ext-wght-normal-ZIT2UBIY.woff2     |  Bin [31m0[m -> [32m89876[m bytes
+ .../inter/inter-latin-wght-normal-DIHYUR35.woff2   |  Bin [31m0[m -> [32m68332[m bytes
+ .../inter-vietnamese-wght-normal-VWEHJHBA.woff2    |  Bin [31m0[m -> [32m11376[m bytes
+ public/fonts/inter-300-normal-latin-ext.woff2      |  Bin [31m0[m -> [32m85068[m bytes
+ public/fonts/inter-300-normal-latin.woff2          |  Bin [31m0[m -> [32m48256[m bytes
+ public/fonts/inter-400-italic-latin-ext.woff2      |  Bin [31m0[m -> [32m37592[m bytes
+ public/fonts/inter-400-italic-latin.woff2          |  Bin [31m0[m -> [32m25040[m bytes
+ public/fonts/inter-400-normal-latin-ext.woff2      |  Bin [31m0[m -> [32m85068[m bytes
+ public/fonts/inter-400-normal-latin.woff2          |  Bin [31m0[m -> [32m48256[m bytes
+ public/fonts/inter-500-normal-latin-ext.woff2      |  Bin [31m0[m -> [32m85068[m bytes
+ public/fonts/inter-500-normal-latin.woff2          |  Bin [31m0[m -> [32m48256[m bytes
+ public/fonts/inter-600-normal-latin-ext.woff2      |  Bin [31m0[m -> [32m85068[m bytes
+ public/fonts/inter-600-normal-latin.woff2          |  Bin [31m0[m -> [32m48256[m bytes
+ public/fonts/inter-700-normal-latin-ext.woff2      |  Bin [31m0[m -> [32m85068[m bytes
+ public/fonts/inter-700-normal-latin.woff2          |  Bin [31m0[m -> [32m48256[m bytes
+ public/fonts/inter-800-normal-latin-ext.woff2      |  Bin [31m0[m -> [32m85068[m bytes
+ public/fonts/inter-800-normal-latin.woff2          |  Bin [31m0[m -> [32m48256[m bytes
+ public/index.php                                   |    1 [32m+[m
+ public/js/filament/actions/actions.js              |    2 [32m+[m[31m-[m
+ public/js/filament/filament/app.js                 |    2 [32m+[m[31m-[m
+ public/js/filament/filament/echo.js                |    2 [32m+[m[31m-[m
+ public/js/filament/forms/components/builder.js     |    1 [32m+[m
+ .../js/filament/forms/components/checkbox-list.js  |    2 [32m+[m[31m-[m
+ public/js/filament/forms/components/code-editor.js |   42 [32m+[m[31m-[m
+ .../js/filament/forms/components/color-picker.js   |    2 [32m+[m[31m-[m
+ .../filament/forms/components/date-time-picker.js  |    2 [32m+[m[31m-[m
+ public/js/filament/forms/components/file-upload.js |   16 [32m+[m[31m-[m
+ public/js/filament/forms/components/js-field.js    |    1 [32m+[m
+ public/js/filament/forms/components/key-value.js   |    2 [32m+[m[31m-[m
+ .../filament/forms/components/markdown-editor.js   |   64 [32m+[m[31m-[m
+ public/js/filament/forms/components/repeater.js    |    1 [32m+[m
+ public/js/filament/forms/components/rich-editor.js |  133 [32m+[m[31m-[m
+ public/js/filament/forms/components/select.js      |    2 [32m+[m[31m-[m
+ public/js/filament/forms/components/slider.js      |    2 [32m+[m[31m-[m
+ public/js/filament/forms/components/tags-input.js  |    2 [32m+[m[31m-[m
+ .../forms/components/text-input/password-reveal.js |    1 [32m+[m
+ public/js/filament/forms/components/textarea.js    |    2 [32m+[m[31m-[m
+ .../js/filament/forms/components/toggle-buttons.js |    1 [32m+[m
+ public/js/filament/notifications/notifications.js  |    2 [32m+[m[31m-[m
+ .../js/filament/schemas/components/js-component.js |    1 [32m+[m
+ public/js/filament/schemas/components/tabs.js      |    2 [32m+[m[31m-[m
+ public/js/filament/schemas/components/wizard.js    |    2 [32m+[m[31m-[m
+ public/js/filament/schemas/schemas.js              |    2 [32m+[m[31m-[m
+ public/js/filament/support/support.js              |   14 [32m+[m[31m-[m
+ .../filament/tables/components/columns/checkbox.js |    2 [32m+[m[31m-[m
+ .../filament/tables/components/columns/select.js   |    2 [32m+[m[31m-[m
+ .../tables/components/columns/text-input.js        |    2 [32m+[m[31m-[m
+ .../filament/tables/components/columns/toggle.js   |    2 [32m+[m[31m-[m
+ public/js/filament/tables/tables.js                |    2 [32m+[m[31m-[m
+ public/js/filament/widgets/components/chart.js     |    4 [32m+[m[31m-[m
+ public/js/filament/widgets/components/js-widget.js |    1 [32m+[m
+ .../components/stats-overview/stat/chart.js        |    4 [32m+[m[31m-[m
+ public/public.zip                                  |  Bin [31m1545355[m -> [32m0[m bytes
+ resources/css/_fonts.generated.css                 |  256 [32m+[m
+ resources/css/app.css                              |  133 [32m+[m
+ resources/js/app.js                                |  273 [32m+[m[31m-[m
+ resources/js/binance-pairs.js                      |   66 [32m+[m
+ resources/js/coin-chart.js                         |   18 [32m+[m
+ resources/js/price-history.js                      |  144 [32m+[m
+ resources/views/account/show.blade.php             |  165 [32m+[m
+ resources/views/advertise/show.blade.php           |    2 [32m+[m[31m-[m
+ resources/views/auth/forgot-password.blade.php     |   36 [32m+[m
+ resources/views/auth/login.blade.php               |   52 [32m+[m
+ resources/views/auth/register.blade.php            |   56 [32m+[m
+ resources/views/auth/reset-password.blade.php      |   40 [32m+[m
+ resources/views/auth/verify-email.blade.php        |   37 [32m+[m
+ resources/views/blog/_share-buttons.blade.php      |   29 [32m+[m
+ resources/views/blog/index.blade.php               |   34 [32m+[m[31m-[m
+ resources/views/blog/show.blade.php                |  254 [32m+[m[31m-[m
+ resources/views/components/affiliate-cta.blade.php |   57 [32m+[m
+ resources/views/components/content-card.blade.php  |   78 [32m+[m
+ .../views/components/news-headlines.blade.php      |   27 [32m+[m
+ .../views/components/newsletter-popup.blade.php    |   53 [32m+[m
+ .../components/newsletter-signup-form.blade.php    |   90 [32m+[m
+ .../views/components/related-content.blade.php     |   60 [32m+[m
+ resources/views/components/trust-badges.blade.php  |   32 [32m+[m
+ .../views/components/watchlist-star.blade.php      |   24 [32m+[m
+ resources/views/crypto/index.blade.php             |   26 [32m+[m[31m-[m
+ resources/views/crypto/show.blade.php              |  248 [32m+[m[31m-[m
+ resources/views/emails/crypto-morning.blade.php    |  103 [32m+[m
+ .../views/emails/member-reset-password.blade.php   |   26 [32m+[m
+ .../views/emails/member-verify-email.blade.php     |   26 [32m+[m
+ .../views/emails/subscriber-confirmation.blade.php |   26 [32m+[m
+ resources/views/guides/show.blade.php              |   31 [32m+[m[31m-[m
+ resources/views/layouts/app.blade.php              |   89 [32m+[m[31m-[m
+ resources/views/market/bitcoin-dominance.blade.php |   16 [32m+[m[31m-[m
+ resources/views/market/compare.blade.php           |   98 [32m+[m[31m-[m
+ resources/views/market/fear-greed.blade.php        |   14 [32m+[m[31m-[m
+ resources/views/market/global-cap.blade.php        |    6 [32m+[m[31m-[m
+ resources/views/news/_share-buttons.blade.php      |   29 [32m+[m
+ resources/views/news/archive.blade.php             |   91 [32m+[m
+ resources/views/news/index.blade.php               |   54 [32m+[m[31m-[m
+ resources/views/news/show.blade.php                |  260 [32m+[m[31m-[m
+ resources/views/news/today.blade.php               |   59 [32m+[m
+ resources/views/pages/privacy.blade.php            |  128 [32m+[m[31m-[m
+ resources/views/partials/hero.blade.php            |   18 [32m+[m[31m-[m
+ .../views/partials/home-content-sections.blade.php |   74 [32m+[m
+ resources/views/subscribers/confirm.blade.php      |   28 [32m+[m
+ resources/views/subscribers/preferences.blade.php  |   69 [32m+[m
+ resources/views/subscribers/unsubscribe.blade.php  |   28 [32m+[m
+ resources/views/watchlist/guest.blade.php          |   22 [32m+[m
+ resources/views/watchlist/index.blade.php          |  270 [32m++[m
+ resources/views/welcome.blade.php                  |    1 [32m+[m
+ routes/api.php                                     |    5 [32m+[m
+ routes/console.php                                 |   69 [32m+[m[31m-[m
+ routes/web.php                                     |   92 [32m+[m[31m-[m
+ scheduler.vbs                                      |   26 [32m+[m
+ start.bat                                          |   18 [32m+[m[31m-[m
+ tests/Feature/AdFormatAdminTest.php                |   90 [32m+[m
+ tests/Feature/AdminNavigationTest.php              |   32 [32m+[m[31m-[m
+ tests/Feature/AdvertiserLeadAdminTest.php          |   68 [32m+[m
+ tests/Feature/AffiliateCtaTest.php                 |  120 [32m+[m
+ tests/Feature/AiContentCheckerTest.php             |  158 [32m+[m
+ tests/Feature/BackgroundTasksTest.php              |  202 [32m+[m
+ tests/Feature/CheckApisCommandTest.php             |   80 [32m+[m
+ tests/Feature/ClusterSiloTest.php                  |  123 [32m+[m
+ tests/Feature/CoinExplanationTest.php              |  179 [32m+[m
+ tests/Feature/CoinImageCacheTest.php               |  116 [32m+[m
+ tests/Feature/CryptoMorningNewsletterTest.php      |  171 [32m+[m
+ tests/Feature/CryptoRelatedCoinsTest.php           |   45 [32m+[m
+ tests/Feature/FetchCryptoDataTest.php              |  168 [32m+[m
+ tests/Feature/GenerateArticlesCommandTest.php      |  107 [32m+[m[31m-[m
+ tests/Feature/GenerateNewsPostsCommandTest.php     |  289 [32m+[m[31m-[m
+ tests/Feature/GeneratePagesCommandTest.php         |   64 [32m+[m[31m-[m
+ tests/Feature/GlobalMarketServiceTest.php          |   89 [32m+[m
+ tests/Feature/GroqClientTest.php                   |  144 [32m+[m
+ tests/Feature/MailDriverConfigurationTest.php      |   52 [32m+[m
+ tests/Feature/MemberAuthTest.php                   |  292 [32m++[m
+ tests/Feature/NewsFactCheckerTest.php              |   91 [32m+[m
+ tests/Feature/NewsFeedAdminTest.php                |  208 [32m+[m
+ tests/Feature/NewsHeadlinesTest.php                |   80 [32m+[m
+ tests/Feature/NewsImportTest.php                   |  128 [32m+[m
+ tests/Feature/NewsPostAdminTest.php                |   76 [32m+[m
+ tests/Feature/NewsTodayArchiveTest.php             |  102 [32m+[m
+ tests/Feature/NewsletterDashboardTest.php          |  179 [32m+[m
+ tests/Feature/NewsletterPopupTest.php              |   47 [32m+[m
+ tests/Feature/OpenAiClientTest.php                 |  174 [32m+[m
+ tests/Feature/PlatformAdminTest.php                |  205 [32m+[m
+ tests/Feature/PoliciesTest.php                     |  123 [32m+[m
+ tests/Feature/PrivacyPolicyTest.php                |  100 [32m+[m
+ tests/Feature/RedirectAdminTest.php                |  163 [32m+[m
+ tests/Feature/RedirectTest.php                     |  119 [32m+[m
+ tests/Feature/RemovedUserNewsletterRoutesTest.php  |   14 [32m+[m[31m-[m
+ tests/Feature/ScheduledTaskMonitorTest.php         |  104 [32m+[m
+ tests/Feature/SeoInternalLinksTest.php             |  126 [32m+[m
+ tests/Feature/SitemapCacheInvalidationTest.php     |   65 [32m+[m
+ tests/Feature/SubscriberAdminTest.php              |   57 [32m+[m
+ tests/Feature/SubscriberTest.php                   |  223 [32m+[m
+ tests/Feature/WatchlistTest.php                    |  241 [32m+[m
+ tests/Support/FakesGroq.php                        |   69 [32m+[m
+ tests/Support/FakesNewsFeeds.php                   |   33 [32m+[m
+ tests/TestCase.php                                 |   42 [32m+[m[31m-[m
+ tests/Unit/TranslationsTest.php                    |   40 [32m+[m
+ vite.config.js                                     |    2 [32m+[m[31m-[m
+ 342 files changed, 25357 insertions(+), 3171 deletions(-)

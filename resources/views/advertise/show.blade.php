@@ -59,7 +59,7 @@
             @csrf
 
             {{-- Honeypot: invisible to real visitors, never focusable, never announced by screen readers. --}}
-            <div class="absolute -left-[9999px] top-0 opacity-0 pointer-events-none" aria-hidden="true">
+            <div class="absolute -start-[9999px] top-0 opacity-0 pointer-events-none" aria-hidden="true">
                 <label for="hp_website">Leave this field empty</label>
                 <input type="text" id="hp_website" name="hp_website" tabindex="-1" autocomplete="off">
             </div>

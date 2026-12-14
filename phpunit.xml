@@ -18,6 +18,7 @@
         </include>
     </source>
     <php>
+        <ini name="memory_limit" value="1024M"/>
         <env name="APP_ENV" value="testing"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
@@ -32,5 +33,17 @@
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
         <env name="NIGHTWATCH_ENABLED" value="false"/>
+        <!-- Tests provoke errors on purpose: those don't belong in laravel.log. -->
+        <env name="LOG_CHANNEL" value="null" force="true"/>
+        <!-- No test may spend real credit, whatever .env or the system holds. -->
+        <env name="GROQ_API_KEY" value="" force="true"/>
+        <env name="OPENAI_API_KEY" value="" force="true"/>
+        <env name="COINGECKO_API_KEY" value="" force="true"/>
+        <!-- The shipped defaults, so a local .env can't change what is tested. -->
+        <env name="NEWS_AUTO_PUBLISH" value="true" force="true"/>
+        <env name="NEWS_AI_FACT_CHECK" value="true" force="true"/>
+        <env name="BLOG_AUTO_PUBLISH" value="false" force="true"/>
+        <env name="AI_EXPLANATIONS_ENABLED" value="true" force="true"/>
+        <env name="AI_EXPLANATIONS_PROVIDERS" value="openai,groq" force="true"/>
     </php>
 </phpunit>

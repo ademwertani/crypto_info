@@ -22,7 +22,7 @@ class SiteOverview extends StatsOverviewWidget
         $newLeads = AdvertiserLead::where('status', 'new')->count();
 
         return [
-            Stat::make('Cryptocurrencies tracked', Cryptocurrency::count())
+            Stat::make('Cryptocurrencies tracked', Cryptocurrency::active()->count())
                 ->description('Synced every 10 min from CoinGecko')
                 ->color('gray'),
 

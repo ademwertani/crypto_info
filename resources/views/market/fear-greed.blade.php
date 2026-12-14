@@ -18,10 +18,10 @@
     </div>
 
     @php
-        $fng   = (int)($stats['fng_value'] ?? 50);
-        $label = $stats['fng_classification'] ?? 'Neutral';
+        $fng   = $stats['fng_value'] ?? null;
+        $label = $stats['fng_classification'] ?? 'Not available right now';
         $color = \App\Services\GlobalMarketService::fngColor($fng);
-        $deg   = -90 + ($fng / 100) * 180; // gauge rotation -90° to +90°
+        $deg   = -90 + (($fng ?? 0) / 100) * 180; // gauge rotation -90° to +90°
     @endphp
 
     {{-- Gauge card --}}
@@ -40,20 +40,24 @@
                 {{-- Green zone (greed) --}}
                 <path d="M 145,19 A 90,90 0 0,1 190,100" fill="none" stroke="#10b981" stroke-width="18" stroke-linecap="round" opacity="0.7"/>
                 {{-- Needle --}}
+                @if ($fng !== null)
                 <line x1="100" y1="100" x2="100" y2="20"
                       stroke="white" stroke-width="2.5" stroke-linecap="round"
                       class="fng-needle"
                       style="transform-origin: 100px 100px; transform: rotate({{ $deg }}deg)"/>
+                @endif
                 <circle cx="100" cy="100" r="5" fill="white"/>
             </svg>
         </div>
 
-        <p class="text-6xl font-black {{ $color }} tabular-nums mb-2">{{ $fng }}</p>
+        <p class="text-6xl font-black {{ $color }} tabular-nums mb-2">{{ $fng ?? '—' }}</p>
         <p class="text-xl font-bold text-white mb-1">{{ $label }}</p>
         @php
             $updatedAt = $stats['fng_updated_at'] ?? null;
         @endphp
-        <p class="text-xs text-slate-500">Score out of 100 · Updated: {{ $updatedAt ? \Carbon\Carbon::parse($updatedAt)->format('M d, Y H:i') : 'Live feed' }}</p>
+        @if ($updatedAt)
+        <p class="text-xs text-slate-500">Score out of 100 · Updated: {{ \Carbon\Carbon::parse($updatedAt)->format('M d, Y H:i') }}</p>
+        @endif
     </div>
 
     {{-- Scale legend --}}

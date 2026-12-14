@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Cryptocurrency;
+use App\Services\CoinExplanationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -22,6 +23,7 @@ class CoinController extends Controller
 
         $result = Cache::remember($cacheKey, self::CACHE_TTL, function () use ($perPage, $page) {
             $paginator = DB::table('cryptocurrencies')
+                ->where('is_active', true)
                 ->orderBy('market_cap_rank')
                 ->paginate($perPage, ['*'], 'page', $page);
 
@@ -58,10 +60,31 @@ class CoinController extends Controller
         return response()->json(['data' => $coin]);
     }
 
+    /**
+     * The "AI Analysis" of a coin page, written on demand. The page calls
+     * this once it has loaded; null means there is nothing to show.
+     */
+    public function explanation(string $slug, CoinExplanationService $explanations): JsonResponse
+    {
+        $coin = Cryptocurrency::query()->firstWhere('slug', $slug);
+
+        if (! $coin) {
+            return response()->json(['error' => 'Coin not found'], 404);
+        }
+
+        $explanation = $explanations->generate($coin);
+
+        return response()->json(['data' => $explanation ? [
+            'text' => $explanation['text'],
+            'generated_at' => $explanation['generated_at']->toIso8601String(),
+        ] : null]);
+    }
+
     public function gainers(): JsonResponse
     {
         $data = Cache::remember('api_gainers', self::CACHE_TTL, fn () =>
             DB::table('cryptocurrencies')
+                ->where('is_active', true)
                 ->whereNotNull('price_change_percentage_24h_in_currency')
                 ->orderByDesc('price_change_percentage_24h_in_currency')
                 ->limit(50)
@@ -75,6 +98,7 @@ class CoinController extends Controller
     {
         $data = Cache::remember('api_losers', self::CACHE_TTL, fn () =>
             DB::table('cryptocurrencies')
+                ->where('is_active', true)
                 ->whereNotNull('price_change_percentage_24h_in_currency')
                 ->orderBy('price_change_percentage_24h_in_currency')
                 ->limit(50)
@@ -88,6 +112,7 @@ class CoinController extends Controller
     {
         $data = Cache::remember('api_trending', self::CACHE_TTL, fn () =>
             DB::table('cryptocurrencies')
+                ->where('is_active', true)
                 ->whereNotNull('total_volume')
                 ->orderByDesc('total_volume')
                 ->limit(20)

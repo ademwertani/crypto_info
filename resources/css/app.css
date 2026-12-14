@@ -1,11 +1,38 @@
 @import 'tailwindcss';
 
+/* Self-hosted Inter (latin/latin-ext) + Cairo (arabic/latin/latin-ext) —
+   @font-face rules copied verbatim from Google Fonts' own CSS2 API response
+   (same files, same unicode-range subsetting), just served from our own
+   origin instead of fonts.googleapis.com/fonts.gstatic.com. That removes
+   two extra DNS+TLS+HTTP round trips per page load.
+   One manual deviation from the raw Google response: every font-display
+   is `optional`, not the API's default `swap`. With `swap`, a late-
+   arriving weight (anything not preloaded — 500/600/700 here) still
+   swaps in whenever it finishes downloading, no matter how long that
+   takes, reflowing the whole page — confirmed via Lighthouse's
+   layout-shifts audit (cause: "Web font loaded", CLS 0.70-0.90) as the
+   single largest source of CLS on every page tested, even with 400/800
+   preloaded. `optional` gives the font ~100ms to arrive and otherwise
+   commits to the fallback for that page view — no late swap, no reflow.
+   Keep this override if ever regenerating from the css2 URLs in this
+   file's git history. */
+@import '_fonts.generated.css';
+
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
 @theme {
     --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
 }
+
+/* Alpine's x-cloak attribute does nothing on its own — Alpine only removes
+   it once it finishes initializing; the actual hiding is left to the page's
+   own CSS, and this rule was missing entirely. Without it, every x-cloak
+   element (mobile menu, live-price connection badges, etc.) rendered at
+   full size for a moment on first paint, then collapsed once Alpine ran —
+   confirmed via a CDP layout-shift trace as the dominant source of CLS
+   (0.72, "poor") on every page. */
+[x-cloak] { display: none !important; }
 
 /* ── Base ─────────────────────────────────────────────────────────────────── */
 :root { color-scheme: dark; }
@@ -172,4 +199,110 @@ html.light select::placeholder { color: #94a3b8 !important; }
     max-height: 240px;
     overflow-y: auto;
     scrollbar-width: thin;
+}
+
+/* ── Long-form article typography ────────────────────────────────────────── */
+/* `.article-section` wraps every AI-generated/rich-editor HTML block on
+   guide/blog/news show pages (see resources/views/{guides,blog,news}/show.
+   blade.php) — Tailwind's preflight strips all default heading/list/quote
+   margins, so without this the raw <h2>/<ul>/<blockquote> the generators
+   emit rendered as an undifferentiated wall of text. */
+.article-section h2 {
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+    font-size: 1.375rem;
+    font-weight: 800;
+    color: rgb(255 255 255 / 0.95);
+    line-height: 1.3;
+    scroll-margin-top: 6rem; /* clears the sticky header when a TOC link jumps here */
+}
+html.light .article-section h2 { color: #0f172a; }
+.article-section h2:first-child { margin-top: 0; }
+
+.article-section h3 {
+    margin-top: 1.5rem;
+    margin-bottom: 0.5rem;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: rgb(255 255 255 / 0.9);
+    line-height: 1.35;
+    scroll-margin-top: 6rem;
+}
+html.light .article-section h3 { color: #1e293b; }
+
+.article-section p { margin-bottom: 1rem; }
+.article-section p:last-child { margin-bottom: 0; }
+
+.article-section ul,
+.article-section ol {
+    margin: 0 0 1rem 0;
+    padding-inline-start: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+}
+.article-section ul { list-style: disc; }
+.article-section ol { list-style: decimal; }
+.article-section li::marker { color: #3b82f6; }
+
+.article-section a:not([class]) {
+    color: #60a5fa;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    text-decoration-color: rgb(96 165 250 / 0.4);
+}
+.article-section a:not([class]):hover { text-decoration-color: rgb(96 165 250 / 0.9); }
+
+.article-section blockquote {
+    margin: 1.25rem 0;
+    padding: 0.75rem 1.25rem;
+    border-inline-start: 3px solid #3b82f6;
+    background: rgb(59 130 246 / 0.06);
+    border-radius: 0 0.5rem 0.5rem 0;
+    font-style: italic;
+    color: rgb(226 232 240 / 0.9);
+}
+html.light .article-section blockquote { color: #334155; }
+
+.article-section strong { color: rgb(255 255 255 / 0.95); font-weight: 700; }
+html.light .article-section strong { color: #0f172a; }
+
+/* Optional semantic callouts — the AI prompts may emit these class names
+   directly (see ArticleGeneratorService); plain content never needs them. */
+.article-section .callout-info,
+.article-section .callout-warning {
+    margin: 1.25rem 0;
+    padding: 0.875rem 1rem;
+    border-radius: 0.75rem;
+    border: 1px solid;
+    font-size: 0.875rem;
+    line-height: 1.6;
+}
+.article-section .callout-info {
+    background: rgb(59 130 246 / 0.08);
+    border-color: rgb(59 130 246 / 0.25);
+    color: rgb(219 234 254 / 0.95);
+}
+.article-section .callout-warning {
+    background: rgb(245 158 11 / 0.08);
+    border-color: rgb(245 158 11 / 0.3);
+    color: rgb(253 230 138 / 0.95);
+}
+html.light .article-section .callout-info { color: #1e3a8a; }
+html.light .article-section .callout-warning { color: #78350f; }
+
+/* ── Reading progress bar ────────────────────────────────────────────────── */
+#reading-progress-bar {
+    transform-origin: 0 50%;
+    transform: scaleX(var(--progress, 0));
+    transition: transform 0.1s linear;
+}
+
+/* ── Deferred below-the-fold blocks (no JS) ──────────────────────────────── */
+/* content-visibility skips layout/paint work until the block nears the
+   viewport; contain-intrinsic-size reserves its height up front so nothing
+   shifts when it un-defers — used by the mobile <x-affiliate-cta> block. */
+.cv-auto {
+    content-visibility: auto;
+    contain-intrinsic-size: 0 220px;
 }

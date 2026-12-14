@@ -63,6 +63,7 @@
     <table class="w-full text-sm" aria-label="Cryptocurrency prices">
         <thead>
             <tr class="border-b border-slate-800 bg-slate-900/80 text-[11px] uppercase tracking-wider text-slate-500">
+                <th scope="col" class="px-2 py-3 w-8"><span class="sr-only">{{ __('watchlist.column_label') }}</span></th>
                 <th scope="col" class="px-4 py-3 text-right w-10">#</th>
                 <th scope="col" class="px-4 py-3 text-left min-w-[180px]">{{ __('table.name') }}</th>
                 <th scope="col" class="px-4 py-3 text-right">{{ __('table.price') }}</th>
@@ -82,6 +83,7 @@
                 $chg7d  = (float)($coin->price_change_percentage_7d_in_currency ?? 0);
             @endphp
             <tr class="group hover:bg-slate-800/30 transition-colors cursor-pointer coin-row"
+                data-live-price
                 x-data="priceRow('{{ $coin->slug }}', {{ (float)$coin->current_price }}, {{ (float)($coin->price_change_percentage_24h_in_currency ?? 0) }})"
                 x-init="init()"
                 :class="flashClass"
@@ -90,12 +92,16 @@
                 onclick="window.location='{{ route('crypto.show', $coin->slug) }}'"
                 onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.location='{{ route('crypto.show', $coin->slug) }}';}">
 
+                <td class="px-2 py-3.5" onclick="event.stopPropagation()">
+                    <x-watchlist-star :crypto-id="$coin->id" :favorited="in_array($coin->id, $watchlistedIds)" />
+                </td>
+
                 <td class="px-4 py-3.5 text-right text-slate-500 font-mono text-xs">{{ $coin->market_cap_rank ?? '—' }}</td>
 
                 <td class="px-4 py-3.5">
                     <a href="{{ route('crypto.show', $coin->slug) }}" class="flex items-center gap-3" onclick="event.stopPropagation()">
                         @if ($coin->image_url)
-                            <img src="{{ $coin->image_url }}" alt="{{ e($coin->name) }}" class="h-7 w-7 rounded-full shrink-0" loading="lazy" width="28" height="28">
+                            <img src="{{ $coin->displayImageUrl() }}" alt="{{ e($coin->name) }}" class="h-7 w-7 rounded-full shrink-0" loading="lazy" width="28" height="28">
                         @else
                             <div class="h-7 w-7 rounded-full bg-slate-700 flex items-center justify-center text-xs font-bold shrink-0" aria-hidden="true">{{ strtoupper(substr($coin->symbol,0,2)) }}</div>
                         @endif
@@ -178,6 +184,11 @@
 @endif
 
 @endif
+
+@if(!empty($homeSections) && $search === '')
+    @include('partials.home-content-sections', $homeSections)
+@endif
+
 @endsection
 
 @push('scripts')
@@ -238,8 +249,15 @@ function priceRow(slug, initialPrice, initialChange24h) {
         _timer:     null,
 
         init() {
-            this.$watch('$store.liveprices.prices', (prices) => {
-                const live = prices[this.slug];
+            // Watching this row's own key, not the whole prices object —
+            // with deep:true on the shared store, every one of the (up to
+            // 50) rows on this page re-ran its full watcher on every tick
+            // for ANY coin, not just its own; at Binance's tick rate across
+            // ~65 pairs that's enough main-thread work to make the page
+            // stop responding entirely. Bracket notation (not
+            // `.${this.slug}`) because slugs contain hyphens, which would
+            // otherwise parse as a subtraction expression.
+            this.$watch(`$store.liveprices.prices['${this.slug}']`, (live) => {
                 if (!live) return;
                 const prev = this.price;
                 if (live.price !== prev) {
@@ -247,7 +265,7 @@ function priceRow(slug, initialPrice, initialChange24h) {
                     this.price     = live.price;
                     this.change24h = live.change_24h;
                 }
-            }, { deep: true });
+            });
         },
 
         _flash(cls) {

@@ -8,6 +8,11 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(['throttle:60,1'])->prefix('coins')->group(function () {
     Route::get('/',           [CoinController::class, 'index'])->name('api.coins.index');
     Route::get('/{slug}',     [CoinController::class, 'show'])->name('api.coins.show');
+    // Can start a paid AI call, hence its own, lower limit. What protects
+    // the budget itself is config/ai.php.
+    Route::get('/{slug}/explanation', [CoinController::class, 'explanation'])
+        ->middleware('throttle:10,1,coin-explanation')
+        ->name('api.coins.explanation');
 });
 
 Route::middleware(['throttle:60,1'])->group(function () {

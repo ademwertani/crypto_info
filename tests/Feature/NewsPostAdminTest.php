@@ -2,11 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Resources\NewsPosts\NewsPostResource;
 use App\Filament\Resources\NewsPosts\Pages\CreateNewsPost;
 use App\Filament\Resources\NewsPosts\Pages\EditNewsPost;
 use App\Filament\Resources\NewsPosts\Pages\ListNewsPosts;
 use App\Models\NewsPost;
 use App\Models\User;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -123,5 +125,79 @@ class NewsPostAdminTest extends TestCase
 
         $this->assertSame('draft', $post->fresh()->status);
         $this->get('/news/'.$post->slug)->assertNotFound();
+    }
+
+    /** @param array<int, string>|null $issues */
+    private function draftToReview(?array $issues): NewsPost
+    {
+        return NewsPost::create([
+            'title' => 'Written by the AI', 'content' => '<p>Body</p>', 'status' => 'draft',
+            'quality_status' => NewsPost::QUALITY_NEEDS_REVIEW, 'quality_issues' => $issues,
+            'source_url' => 'https://www.coindesk.com/story', 'published_at' => now()->subHour(),
+        ]);
+    }
+
+    public function test_publishing_despite_remarks_asks_first_and_records_who_decided(): void
+    {
+        $post = $this->draftToReview(['Figure not in the source: “340%”.']);
+
+        Livewire::actingAs(User::factory()->create())
+            ->test(ListNewsPosts::class)
+            ->mountTableAction('publish', $post)
+            ->assertMountedActionModalSee(['Publish despite these remarks?', 'Figure not in the source: “340%”.'])
+            ->callMountedTableAction();
+
+        $this->assertSame('published', $post->fresh()->status);
+        $this->assertSame(NewsPost::QUALITY_APPROVED, $post->fresh()->quality_status);
+        $this->get('/news/'.$post->slug)->assertOk();
+    }
+
+    public function test_the_edit_page_shows_what_the_checks_found_and_saving_as_published_approves(): void
+    {
+        $post = $this->draftToReview(['The independent fact check gave no usable answer.']);
+
+        Livewire::actingAs(User::factory()->create())
+            ->test(EditNewsPost::class, ['record' => $post->getRouteKey()])
+            ->assertSee('Written by AI, waiting for your review')
+            ->assertSee('The independent fact check gave no usable answer.')
+            ->fillForm(['status' => 'published'])
+            ->call('save')
+            ->assertHasNoFormErrors()
+            ->assertDontSee('Written by AI, waiting for your review');
+
+        $this->assertSame(NewsPost::QUALITY_APPROVED, $post->fresh()->quality_status);
+    }
+
+    public function test_the_menu_counts_the_drafts_that_wait(): void
+    {
+        $this->assertNull(NewsPostResource::getNavigationBadge());
+
+        $this->draftToReview(null);
+        NewsPost::create(['title' => 'A draft of my own', 'content' => '<p>Body</p>', 'status' => 'draft']);
+
+        $this->assertSame('1', NewsPostResource::getNavigationBadge());
+
+        Livewire::actingAs(User::factory()->create())
+            ->test(ListNewsPosts::class)
+            ->filterTable('awaiting_review')
+            ->assertCountTableRecords(1);
+    }
+
+    public function test_a_post_written_by_hand_has_no_review_state(): void
+    {
+        $post = NewsPost::create(['title' => 'By hand', 'content' => '<p>Body</p>', 'status' => 'draft']);
+        $post->update(['status' => 'published']);
+
+        $this->assertNull($post->fresh()->quality_status);
+    }
+
+    /** Guards against the same story twice, whoever adds it. */
+    public function test_two_posts_cannot_have_the_same_source(): void
+    {
+        $this->draftToReview(null);
+
+        $this->expectException(UniqueConstraintViolationException::class);
+
+        NewsPost::create(['title' => 'Again', 'content' => '<p>Body</p>', 'source_url' => 'https://www.coindesk.com/story/?utm_source=rss']);
     }
 }

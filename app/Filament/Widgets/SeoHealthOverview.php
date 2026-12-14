@@ -8,6 +8,8 @@ use Filament\Widgets\StatsOverviewWidget\Stat;
 
 class SeoHealthOverview extends StatsOverviewWidget
 {
+    protected static ?int $sort = 4;
+
     protected function getStats(): array
     {
         $stats = app(SeoAuditor::class)->cached()['stats'];

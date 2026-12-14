@@ -22,13 +22,30 @@ class SitemapController extends Controller
      */
     public function index(): Response
     {
-        $path = storage_path('app/public/sitemap.xml');
+        $path = self::cachePath();
 
         if (! file_exists($path) || filemtime($path) < now()->subHours(12)->timestamp) {
             $this->build()->writeToFile($path);
         }
 
         return response(file_get_contents($path), 200, ['Content-Type' => 'application/xml']);
+    }
+
+    public static function cachePath(): string
+    {
+        return storage_path('app/public/sitemap.xml');
+    }
+
+    /**
+     * Deletes the cached file so the next request rebuilds it fresh —
+     * called from MoneyPage/Article/NewsPost's model events on every
+     * save/delete (see each model's booted()), so publishing/unpublishing/
+     * editing content never has to wait out the 12h TTL above to show up.
+     * A no-op if the file doesn't exist.
+     */
+    public static function invalidateCache(): void
+    {
+        @unlink(self::cachePath());
     }
 
     private function build(): Sitemap
@@ -45,6 +62,8 @@ class SitemapController extends Controller
             ->add(Url::create(route('platforms.compare'))->setPriority(0.6)->setChangeFrequency(Url::CHANGE_FREQUENCY_WEEKLY))
             ->add(Url::create(route('blog.index'))->setPriority(0.8)->setChangeFrequency(Url::CHANGE_FREQUENCY_DAILY))
             ->add(Url::create(route('news.index'))->setPriority(0.8)->setChangeFrequency(Url::CHANGE_FREQUENCY_DAILY))
+            ->add(Url::create(route('news.today'))->setPriority(0.7)->setChangeFrequency(Url::CHANGE_FREQUENCY_HOURLY))
+            ->add(Url::create(route('news.archive'))->setPriority(0.5)->setChangeFrequency(Url::CHANGE_FREQUENCY_WEEKLY))
             ->add(Url::create(route('pages.about'))->setPriority(0.5)->setChangeFrequency(Url::CHANGE_FREQUENCY_MONTHLY))
             ->add(Url::create(route('advertise.show'))->setPriority(0.5)->setChangeFrequency(Url::CHANGE_FREQUENCY_MONTHLY))
             ->add(Url::create(route('pages.privacy'))->setPriority(0.2)->setChangeFrequency(Url::CHANGE_FREQUENCY_YEARLY))

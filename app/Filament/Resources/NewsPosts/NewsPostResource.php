@@ -29,6 +29,24 @@ class NewsPostResource extends Resource
 
     protected static ?string $modelLabel = 'News post';
 
+    /** Drafts an AI wrote that wait for a person. */
+    public static function getNavigationBadge(): ?string
+    {
+        $waiting = NewsPost::query()->awaitingReview()->count();
+
+        return $waiting > 0 ? (string) $waiting : null;
+    }
+
+    public static function getNavigationBadgeColor(): string
+    {
+        return 'warning';
+    }
+
+    public static function getNavigationBadgeTooltip(): ?string
+    {
+        return 'Waiting for review';
+    }
+
     public static function form(Schema $schema): Schema
     {
         return NewsPostForm::configure($schema);

@@ -1,12 +1,12 @@
 {{-- Phase 1 — Premium hero section for homepage (page 1, no search) --}}
 @php
-    $mcap   = !empty($stats['total_market_cap'])   ? '$' . number_format($stats['total_market_cap'] / 1e12, 2) . 'T'  : '$2.4T';
-    $vol    = !empty($stats['total_volume_24h'])    ? '$' . number_format($stats['total_volume_24h'] / 1e9, 1)  . 'B'  : '$94B';
-    $btcD   = !empty($stats['btc_dominance'])       ? number_format($stats['btc_dominance'], 1) . '%' : '53%';
+    $mcap   = !empty($stats['total_market_cap'])   ? '$' . number_format($stats['total_market_cap'] / 1e12, 2) . 'T'  : '—';
+    $vol    = !empty($stats['total_volume_24h'])    ? '$' . number_format($stats['total_volume_24h'] / 1e9, 1)  . 'B'  : '—';
+    $btcD   = !empty($stats['btc_dominance'])       ? number_format($stats['btc_dominance'], 1) . '%' : '—';
     $coins  = !empty($stats['active_cryptocurrencies']) ? number_format($stats['active_cryptocurrencies']) : '250+';
-    $fng    = $stats['fng_value'] ?? 50;
-    $fngLbl = $stats['fng_classification'] ?? 'Neutral';
-    $fngColor = \App\Services\GlobalMarketService::fngColor((int)$fng);
+    $fng    = $stats['fng_value'] ?? null;
+    $fngLbl = $stats['fng_classification'] ?? '';
+    $fngColor = \App\Services\GlobalMarketService::fngColor($fng);
     $mcChg  = $stats['market_cap_change_24h'] ?? 0;
     $mcChgColor = $mcChg >= 0 ? 'text-emerald-400' : 'text-red-400';
     $mcChgSign  = $mcChg >= 0 ? '▲' : '▼';
@@ -71,15 +71,15 @@
                     <p class="text-lg font-bold text-orange-400 tabular-nums">{{ $btcD }}</p>
                     <div class="mt-1.5 h-1 rounded-full bg-slate-700">
                         <div class="h-1 rounded-full bg-gradient-to-r from-orange-500 to-orange-400 transition-all"
-                             style="width: {{ $btcD }}" aria-hidden="true"></div>
+                             style="width: {{ (float) ($stats['btc_dominance'] ?? 0) }}%" aria-hidden="true"></div>
                     </div>
                 </a>
 
                 {{-- Fear & Greed --}}
                 <a href="{{ route('market.fear-greed') }}"
-                   class="glass stat-card rounded-xl px-4 py-3 group" aria-label="Fear and greed index: {{ $fng }}">
+                   class="glass stat-card rounded-xl px-4 py-3 group" aria-label="Fear and greed index: {{ $fng ?? 'not available' }}">
                     <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Fear & Greed</p>
-                    <p class="text-lg font-bold {{ $fngColor }} tabular-nums">{{ $fng }}/100</p>
+                    <p class="text-lg font-bold {{ $fngColor }} tabular-nums">{{ $fng !== null ? $fng.'/100' : '—' }}</p>
                     <p class="text-xs {{ $fngColor }} mt-0.5 font-medium">{{ $fngLbl }}</p>
                 </a>
             </div>

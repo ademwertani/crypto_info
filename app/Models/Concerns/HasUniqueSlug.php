@@ -23,7 +23,10 @@ trait HasUniqueSlug
 
     public static function uniqueSlugFor(string $source, ?int $ignoreId = null): string
     {
-        $base = Str::slug($source);
+        // The column is varchar(191), and Str::slug() can make a title longer
+        // ("@" becomes "-at-"). Cut here so a long headline plus a "-2"
+        // suffix still fits. 'post' covers titles with nothing to slugify.
+        $base = rtrim(Str::substr(Str::slug($source), 0, 180), '-') ?: 'post';
         $slug = $base;
         $i = 2;
 

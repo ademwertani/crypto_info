@@ -18,6 +18,7 @@ class MarketController extends Controller
     {
         $rows = Cache::remember('crypto_gainers', self::CACHE_TTL, function () {
             return DB::table('cryptocurrencies')
+                ->where('is_active', true)
                 ->whereNotNull('price_change_percentage_24h_in_currency')
                 ->orderByDesc('price_change_percentage_24h_in_currency')
                 ->limit(self::LIMIT)
@@ -36,6 +37,7 @@ class MarketController extends Controller
     {
         $rows = Cache::remember('crypto_losers', self::CACHE_TTL, function () {
             return DB::table('cryptocurrencies')
+                ->where('is_active', true)
                 ->whereNotNull('price_change_percentage_24h_in_currency')
                 ->orderBy('price_change_percentage_24h_in_currency')
                 ->limit(self::LIMIT)
@@ -54,6 +56,7 @@ class MarketController extends Controller
     {
         $rows = Cache::remember('crypto_trending', self::CACHE_TTL, function () {
             return DB::table('cryptocurrencies')
+                ->where('is_active', true)
                 ->whereNotNull('total_volume')
                 ->orderByDesc('total_volume')
                 ->limit(self::LIMIT)
@@ -86,6 +89,7 @@ class MarketController extends Controller
 
         $rows = Cache::remember('crypto_top10', self::CACHE_TTL, function () {
             return DB::table('cryptocurrencies')
+                ->where('is_active', true)
                 ->orderBy('market_cap_rank')
                 ->limit(10)
                 ->get()
@@ -95,7 +99,10 @@ class MarketController extends Controller
 
         $seo = new SeoService();
         $seo->title       = 'Bitcoin Dominance Today — BTC Market Cap vs Altcoins | CryptoInfo';
-        $seo->description = "Bitcoin dominance is {$stats['btc_dominance']}% of the total crypto market cap. Track BTC dominance vs Ethereum and altcoins live.";
+        $seo->description = ($stats['btc_dominance'] > 0
+            ? "Bitcoin dominance is {$stats['btc_dominance']}% of the total crypto market cap."
+            : "Bitcoin dominance is Bitcoin's share of the total crypto market cap.")
+            .' Track BTC dominance vs Ethereum and altcoins live.';
         $seo->canonical   = route('market.bitcoin-dominance');
 
         return view('market.bitcoin-dominance', compact('stats', 'top10', 'seo'));
@@ -107,6 +114,7 @@ class MarketController extends Controller
 
         $rows = Cache::remember('crypto_top20', self::CACHE_TTL, function () {
             return DB::table('cryptocurrencies')
+                ->where('is_active', true)
                 ->orderBy('market_cap_rank')
                 ->limit(20)
                 ->get()
@@ -114,11 +122,12 @@ class MarketController extends Controller
         });
         $top20 = $this->hydrate($rows);
 
-        $totalTrillion = number_format($stats['total_market_cap'] / 1e12, 2);
-
         $seo = new SeoService();
         $seo->title       = 'Global Crypto Market Cap — Total Cryptocurrency Market | CryptoInfo';
-        $seo->description = "Total cryptocurrency market cap is \${$totalTrillion}T. Track Bitcoin, Ethereum and altcoin market caps live.";
+        $seo->description = ($stats['total_market_cap'] > 0
+            ? 'Total cryptocurrency market cap is $'.number_format($stats['total_market_cap'] / 1e12, 2).'T. '
+            : 'The value of all cryptocurrencies combined. ')
+            .'Track Bitcoin, Ethereum and altcoin market caps live.';
         $seo->canonical   = route('market.global-cap');
 
         return view('market.global-cap', compact('stats', 'top20', 'seo'));

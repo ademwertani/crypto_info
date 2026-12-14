@@ -1,5 +1,8 @@
 <?php
 
+use App\Models\Member;
+use App\Models\User;
+
 return [
 
     /*
@@ -40,6 +43,15 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+
+        // Public-visitor auth (registration/login/account), fully separate
+        // from the 'web' guard Filament's admin panel authenticates against.
+        // Nothing here is shared with the admin `users` table/model — see
+        // App\Models\Member and CLAUDE.md.
+        'member' => [
+            'driver' => 'session',
+            'provider' => 'members',
+        ],
     ],
 
     /*
@@ -62,7 +74,12 @@ return [
     'providers' => [
         'users' => [
             'driver' => 'eloquent',
-            'model' => env('AUTH_MODEL', App\Models\User::class),
+            'model' => env('AUTH_MODEL', User::class),
+        ],
+
+        'members' => [
+            'driver' => 'eloquent',
+            'model' => Member::class,
         ],
     ],
 
@@ -85,7 +102,14 @@ return [
     |
     */
 
-    'passwords' => [],
+    'passwords' => [
+        'members' => [
+            'provider' => 'members',
+            'table' => 'member_password_reset_tokens',
+            'expire' => 60,
+            'throttle' => 60,
+        ],
+    ],
 
     /*
     |--------------------------------------------------------------------------

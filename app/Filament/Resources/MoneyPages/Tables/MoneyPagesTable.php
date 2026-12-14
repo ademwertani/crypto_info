@@ -9,8 +9,10 @@ use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 
 class MoneyPagesTable
@@ -38,6 +40,15 @@ class MoneyPagesTable
                 TextColumn::make('cluster')
                     ->badge()
                     ->color('gray')
+                    ->sortable(),
+
+                IconColumn::make('is_pillar')
+                    ->label('Pillar')
+                    ->boolean()
+                    ->trueIcon(Heroicon::OutlinedStar)
+                    ->falseIcon(Heroicon::OutlinedMinus)
+                    ->trueColor('warning')
+                    ->falseColor('gray')
                     ->sortable(),
 
                 TextColumn::make('status')
@@ -92,6 +103,8 @@ class MoneyPagesTable
                     ]),
                 SelectFilter::make('cluster')
                     ->options(fn () => MoneyPage::query()->whereNotNull('cluster')->distinct()->pluck('cluster', 'cluster')->all()),
+                TernaryFilter::make('is_pillar')
+                    ->label('Pillar'),
             ])
             ->recordActions([
                 Action::make('inReview')

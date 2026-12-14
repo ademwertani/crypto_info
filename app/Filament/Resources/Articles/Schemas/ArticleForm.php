@@ -2,12 +2,14 @@
 
 namespace App\Filament\Resources\Articles\Schemas;
 
+use App\Filament\Support\QualityReview;
 use App\Models\Article;
 use App\Models\ArticleCategory;
 use App\Models\Cryptocurrency;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
@@ -20,6 +22,8 @@ class ArticleForm
     {
         return $schema
             ->components([
+                QualityReview::callout(),
+
                 Section::make()
                     ->columns(2)
                     ->components([
@@ -82,7 +86,7 @@ class ArticleForm
                             ->label('Related coins')
                             ->multiple()
                             ->searchable()
-                            ->options(fn () => Cryptocurrency::query()->orderBy('market_cap_rank')->limit(250)->pluck('name', 'slug'))
+                            ->options(fn () => Cryptocurrency::query()->orderByDesc('is_active')->orderBy('market_cap_rank')->pluck('name', 'slug'))
                             ->helperText('Shown as "Mentioned in this article" on the page.')
                             ->columnSpanFull(),
                     ]),
@@ -98,6 +102,29 @@ class ArticleForm
                             ->addActionLabel('Add section')
                             ->reorderable()
                             ->required(),
+
+                        TagsInput::make('key_takeaways')
+                            ->label('Key takeaways')
+                            ->placeholder('Add a bullet, press Enter')
+                            ->helperText('3-5 short bullets shown in a callout above the article body.'),
+                    ]),
+
+                Section::make('FAQ')
+                    ->collapsible()
+                    ->collapsed(fn (?Article $record) => blank($record?->faq))
+                    ->components([
+                        Repeater::make('faq')
+                            ->label('')
+                            ->default([])
+                            ->schema([
+                                TextInput::make('q')->label('Question')->required()->maxLength(255),
+                                Textarea::make('a')->label('Answer')->required()->rows(2),
+                            ])
+                            ->columns(1)
+                            ->addActionLabel('Add question')
+                            ->reorderable()
+                            ->collapsible()
+                            ->itemLabel(fn (array $state): ?string => $state['q'] ?? null),
                     ]),
 
                 Section::make('SEO')

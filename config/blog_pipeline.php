@@ -15,6 +15,11 @@
  * that don't resolve are silently dropped, never a fatal error.
  */
 return [
+    // false: every article waits as a draft in /admin until someone has read
+    // it. true: those without an obvious problem go online at once, labelled
+    // on the page as published without human review.
+    'auto_publish' => (bool) env('BLOG_AUTO_PUBLISH', false),
+
     'articles' => [
         [
             'title' => 'What Is DeFi? A Beginner\'s Guide to Decentralized Finance',

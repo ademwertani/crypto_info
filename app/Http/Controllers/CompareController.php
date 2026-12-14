@@ -12,7 +12,8 @@ class CompareController extends Controller
     private function allCoins(): \Illuminate\Support\Collection
     {
         $data = Cache::remember('compare_coin_list', 600, function () {
-            return Cryptocurrency::orderBy('market_cap_rank')
+            return Cryptocurrency::active()
+                ->orderBy('market_cap_rank')
                 ->select('slug', 'name', 'symbol', 'image_url', 'market_cap_rank')
                 ->get()
                 ->toArray();

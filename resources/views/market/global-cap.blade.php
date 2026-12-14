@@ -30,7 +30,7 @@
     <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <div class="glass stat-card rounded-2xl p-5 text-center">
             <p class="text-[11px] uppercase tracking-wider text-slate-500 mb-2">Total Market Cap</p>
-            <p class="text-3xl font-black text-white tabular-nums">${{ number_format($mcap / 1e12, 2) }}T</p>
+            <p class="text-3xl font-black text-white tabular-nums">{{ $mcap ? '$'.number_format($mcap / 1e12, 2).'T' : '—' }}</p>
             @if($mcChg != 0)
                 <p class="text-xs {{ $mcChg >= 0 ? 'text-emerald-400' : 'text-red-400' }} mt-1.5 font-medium">
                     {{ $mcChg >= 0 ? '▲' : '▼' }} {{ abs(round($mcChg, 2)) }}% (24h)
@@ -39,7 +39,7 @@
         </div>
         <div class="glass stat-card rounded-2xl p-5 text-center">
             <p class="text-[11px] uppercase tracking-wider text-slate-500 mb-2">24h Volume</p>
-            <p class="text-3xl font-black text-white tabular-nums">${{ number_format($vol / 1e9, 1) }}B</p>
+            <p class="text-3xl font-black text-white tabular-nums">{{ $vol ? '$'.number_format($vol / 1e9, 1).'B' : '—' }}</p>
             <p class="text-xs text-slate-500 mt-1.5">Global trading volume</p>
         </div>
         <div class="glass stat-card rounded-2xl p-5 text-center">
@@ -55,6 +55,7 @@
     </div>
 
     {{-- Dominance visual --}}
+    @if ($btcD > 0)
     <div class="glass rounded-xl p-5 mb-6">
         <h2 class="text-sm font-semibold text-white mb-3">Market Dominance</h2>
         <div class="h-6 rounded-full overflow-hidden flex mb-3" role="img" aria-label="BTC {{ number_format($btcD,1) }}%, ETH {{ number_format($ethD,1) }}%, Others {{ number_format(max(0,100-$btcD-$ethD),1) }}%">
@@ -77,6 +78,7 @@
             </div>
         </div>
     </div>
+    @endif
 
     {{-- Top 20 --}}
     <div class="glass rounded-xl overflow-hidden mb-6">

@@ -28,6 +28,12 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
+            // Explicit even though 'web' is already the app default — pins
+            // the admin panel to the admin `users` table regardless of the
+            // 'member' guard added for public-visitor auth (see
+            // config/auth.php, App\Models\Member). Never share a guard
+            // between the two.
+            ->authGuard('web')
             ->colors([
                 'primary' => Color::Amber,
             ])

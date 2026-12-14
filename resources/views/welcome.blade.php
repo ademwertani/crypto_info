@@ -7,5 +7,6 @@
         <a href="{{ route('crypto.index') }}" class="inline-flex rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-500 transition">
             Open Market
         </a>
+        
     </div>
 @endsection

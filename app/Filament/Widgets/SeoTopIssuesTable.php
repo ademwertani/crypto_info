@@ -16,6 +16,10 @@ class SeoTopIssuesTable extends TableWidget
 {
     protected static ?string $heading = 'Top 20 pages to fix';
 
+    protected static ?int $sort = 5;
+
+    protected int|string|array $columnSpan = 'full';
+
     // Cryptocurrency has no admin CRUD (auto-synced by cron, never
     // hand-edited) — its rows only get a "View" action. Every other content
     // type below has a Filament resource, so those get a real "Edit" link.

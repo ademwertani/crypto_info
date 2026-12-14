@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Articles\Tables;
 
+use App\Filament\Support\QualityReview;
 use App\Models\Article;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
@@ -38,6 +39,8 @@ class ArticlesTable
                     ->color(fn (string $state): string => $state === 'published' ? 'success' : 'gray')
                     ->sortable(),
 
+                QualityReview::column(),
+
                 TextColumn::make('published_at')
                     ->label('Published')
                     ->dateTime('M d, Y H:i')
@@ -56,6 +59,8 @@ class ArticlesTable
             ])
             ->defaultSort('published_at', 'desc')
             ->filters([
+                QualityReview::filter(),
+
                 SelectFilter::make('status')
                     ->options([
                         'draft' => 'Draft',
@@ -67,17 +72,7 @@ class ArticlesTable
                     ->relationship('category', 'name'),
             ])
             ->recordActions([
-                Action::make('publish')
-                    ->label('Publish')
-                    ->icon(Heroicon::OutlinedEye)
-                    ->color('success')
-                    ->visible(fn (Article $record): bool => $record->status !== 'published')
-                    ->action(function (Article $record) {
-                        $record->update([
-                            'status' => 'published',
-                            'published_at' => $record->published_at ?? now(),
-                        ]);
-                    }),
+                QualityReview::publishAction(),
 
                 Action::make('unpublish')
                     ->label('Unpublish')

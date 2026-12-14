@@ -2,11 +2,9 @@
 
 namespace App\Services;
 
+use App\Exceptions\GroqApiException;
 use App\Exceptions\MoneyPageGenerationException;
 use App\Models\Cryptocurrency;
-use Illuminate\Http\Client\ConnectionException;
-use Illuminate\Http\Client\RequestException;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
@@ -16,19 +14,22 @@ class MoneyPageGeneratorService
 
     private const TIMEOUT_SECONDS = 60;
 
-    private const MAX_RETRIES = 3;
+    public function __construct(private GroqClient $groq) {}
 
     /**
      * @param array{title: string, type: string, cluster: string, related_coin_slugs?: array<int, string>} $spec
      * @return array<string, mixed> Ready to spread into MoneyPage::create().
      *
-     * @throws MoneyPageGenerationException
+     * @throws MoneyPageGenerationException This one can't be written; the next may.
+     * @throws GroqApiException Groq itself is failing.
      */
     public function generate(array $spec): array
     {
-        $response = $this->callGroq(
+        $response = $this->groq->chat(
             $this->buildSystemPrompt($spec['type']),
             $this->buildUserPrompt($spec),
+            self::MAX_TOKENS,
+            self::TIMEOUT_SECONDS,
         );
 
         $data = $this->parseResponse($response, $spec['title']);
@@ -38,9 +39,15 @@ class MoneyPageGeneratorService
             'type' => $spec['type'],
             'cluster' => $spec['cluster'],
             'meta_title' => Str::limit((string) $data['meta_title'], 60, ''),
-            'meta_description' => (string) $data['meta_description'],
-            'intro_html' => (string) $data['intro_html'],
-            'body_html' => (string) $data['body_html'],
+            // Column is varchar(191) — AppServiceProvider sets
+            // Builder::defaultStringLength(191), not Laravel's usual 255
+            // default. The prompt asks for 140-155 chars but that's not
+            // enforced by the model, so hard-cap it here too (the descLen
+            // warning below is informational only, it never stopped an
+            // oversized value from reaching the DB before this).
+            'meta_description' => Str::limit((string) $data['meta_description'], 191, ''),
+            'intro_html' => AiHtmlSanitizer::article((string) $data['intro_html']),
+            'body_html' => AiHtmlSanitizer::article((string) $data['body_html']),
             'faq' => array_values((array) $data['faq']),
             'cta_config' => $this->sanitizeCtaConfig((array) ($data['cta_labels'] ?? [])),
             'related_coin_ids' => $this->resolveCoinIds($spec['related_coin_slugs'] ?? []),
@@ -104,52 +111,6 @@ PROMPT;
             "Cluster/topic: {$spec['cluster']}\n".
             "Related coins: {$coins}\n\n".
             'Respond with only the JSON object described in the system prompt.';
-    }
-
-    /**
-     * @return array<string, mixed> Decoded Groq (OpenAI-compatible) chat completions response.
-     *
-     * @throws MoneyPageGenerationException
-     */
-    private function callGroq(string $system, string $user): array
-    {
-        try {
-            $response = Http::withToken((string) config('services.groq.api_key'))
-                ->timeout(self::TIMEOUT_SECONDS)
-                ->retry(
-                    self::MAX_RETRIES,
-                    fn (int $attempt) => min(1000 * (2 ** ($attempt - 1)), 8000),
-                    function (\Throwable $exception) {
-                        if ($exception instanceof ConnectionException) {
-                            return true;
-                        }
-
-                        if ($exception instanceof RequestException) {
-                            $status = $exception->response->status();
-
-                            return $status === 429 || $status >= 500;
-                        }
-
-                        return false;
-                    }
-                )
-                ->post('https://api.groq.com/openai/v1/chat/completions', [
-                    'model' => config('services.groq.model'),
-                    'max_tokens' => self::MAX_TOKENS,
-                    'messages' => [
-                        ['role' => 'system', 'content' => $system],
-                        ['role' => 'user', 'content' => $user],
-                    ],
-                ]);
-
-            $response->throw();
-
-            return $response->json() ?? [];
-        } catch (ConnectionException|RequestException $e) {
-            Log::error('MoneyPageGeneratorService: Groq API call failed', ['message' => $e->getMessage()]);
-
-            throw new MoneyPageGenerationException('Groq API call failed: '.$e->getMessage(), previous: $e);
-        }
     }
 
     /**

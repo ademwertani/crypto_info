@@ -1,4 +1,9 @@
-@php $isRtl = app()->getLocale() === 'ar'; @endphp
+@php
+    $isRtl = app()->getLocale() === 'ar';
+    // Long-form content pages — the newsletter popup never auto-arms itself
+    // on these while on mobile (see resources/js/app.js Alpine.store('newsletterPopup')).
+    $isArticlePage = request()->routeIs(['blog.show', 'news.show', 'guides.show']);
+@endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}"
       class="dark"
@@ -54,13 +59,22 @@
         <meta property="og:image:alt" content="CryptoInfo market overview">
     @endisset
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    {{-- Fonts are self-hosted (resources/css/_fonts.generated.css, built by
+         @vite below) — no more fonts.googleapis.com/fonts.gstatic.com
+         round trips. Preload the two weights that cover almost every
+         visible character on first paint — 400 (body copy, including
+         fixed-position elements like the cookie-consent banner: a real
+         layout-shifts audit traced part of the homepage's CLS to exactly
+         this weight swapping in unpreloaded) and 800 (headings) — for this
+         request's direction: Cairo/arabic for RTL, Inter/latin otherwise.
+         Stops at two: more than that starts competing with the actual LCP
+         resource instead of helping it. --}}
     @if($isRtl)
-        {{-- Cairo for Arabic — excellent readability for RTL --}}
-        <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+        <link rel="preload" as="font" type="font/woff2" href="{{ asset('fonts/cairo-400-normal-arabic.woff2') }}" crossorigin>
+        <link rel="preload" as="font" type="font/woff2" href="{{ asset('fonts/cairo-800-normal-arabic.woff2') }}" crossorigin>
     @else
-        <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+        <link rel="preload" as="font" type="font/woff2" href="{{ asset('fonts/inter-400-normal-latin.woff2') }}" crossorigin>
+        <link rel="preload" as="font" type="font/woff2" href="{{ asset('fonts/inter-800-normal-latin.woff2') }}" crossorigin>
     @endif
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -78,8 +92,13 @@
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased"
       x-data="{ mobileMenuOpen: false }"
-      x-init="$store.liveprices.init(); $store.consent.init()">
+      x-init="$store.liveprices.init(); $store.consent.init();
+              @js(session('newsletter_sent', false)) ? $store.newsletterPopup.subscribed() : $store.newsletterPopup.init(@js($isArticlePage))">
 
+{{-- Cointraffic — Unified code (loads all activated ad formats) --}}
+
+      <script async src="https://appsha-prm.ctengine.io/js/script.js?wkey=fOs22AxjvB"></script>
+    
 {{-- ── Global ticker bar ─────────────────────────────────────────────────── --}}
 @include('partials.global-ticker')
 
@@ -217,8 +236,33 @@
                     </svg>
                 </button>
 
+                {{-- Watchlist — same URL for guests and members alike (see WatchlistController::index) --}}
+                <a href="{{ route('watchlist.index') }}"
+                   class="hidden sm:flex items-center gap-1.5 p-2 rounded-lg transition {{ request()->routeIs('watchlist.index') ? 'text-amber-400 bg-slate-800' : 'text-slate-400 hover:text-white hover:bg-slate-800' }}"
+                   title="{{ __('nav.watchlist') }}">
+                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.562.562 0 00-.586 0L6.982 21.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z" />
+                    </svg>
+                </a>
+
                 {{-- Language switcher --}}
                 @include('partials.language-switcher')
+
+                {{-- Member account (guard: 'member' — fully separate from Filament's admin login) --}}
+                @guest('member')
+                    <a href="{{ route('login') }}"
+                       class="hidden sm:block px-3 py-1.5 rounded-lg text-sm text-slate-400 hover:text-white hover:bg-slate-800 transition">
+                        {{ __('nav.login') }}
+                    </a>
+                @else
+                    <a href="{{ route('account.show') }}"
+                       class="hidden sm:flex items-center gap-1.5 p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition"
+                       title="{{ __('nav.account') }}">
+                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                        </svg>
+                    </a>
+                @endguest
 
                 {{-- Mobile menu toggle --}}
                 <button @click="mobileMenuOpen = !mobileMenuOpen"
@@ -238,6 +282,7 @@
 
     {{-- Mobile menu --}}
     <div x-show="mobileMenuOpen"
+         x-cloak
          x-transition:enter="transition ease-out duration-150"
          x-transition:enter-start="opacity-0 -translate-y-2"
          x-transition:enter-end="opacity-100 translate-y-0"
@@ -266,6 +311,7 @@
             <a href="{{ route('crypto.compare.chooser') }}" class="px-3 py-2 rounded-lg hover:bg-slate-800 text-slate-300">⚖️ {{ __('nav.compare') }}</a>
             <a href="{{ route('blog.index') }}" class="px-3 py-2 rounded-lg hover:bg-slate-800 text-slate-300">{{ __('nav.blog') }}</a>
             <a href="{{ route('news.index') }}" class="px-3 py-2 rounded-lg hover:bg-slate-800 text-slate-300">{{ __('nav.news') }}</a>
+            <a href="{{ route('watchlist.index') }}" class="px-3 py-2 rounded-lg hover:bg-slate-800 text-slate-300">⭐ {{ __('nav.watchlist') }}</a>
         </nav>
 
         {{-- Mobile: resources & legal links (kept out of the main grid so it doesn't get too dense) --}}
@@ -282,6 +328,25 @@
                 <a href="{{ route('pages.privacy') }}"        class="px-3 py-2 rounded-lg hover:bg-slate-800 text-slate-300">{{ __('footer.privacy') }}</a>
                 <a href="{{ route('pages.terms') }}"          class="px-3 py-2 rounded-lg hover:bg-slate-800 text-slate-300">{{ __('footer.terms') }}</a>
             </div>
+        </div>
+
+        {{-- Mobile account (guard: 'member') --}}
+        <div class="border-t border-slate-800 pt-3 mb-3">
+            <p class="text-[10px] uppercase tracking-widest text-slate-600 mb-2 px-1">{{ __('nav.account') }}</p>
+            @guest('member')
+                <div class="grid grid-cols-2 gap-1 text-sm">
+                    <a href="{{ route('login') }}"    class="px-3 py-2 rounded-lg hover:bg-slate-800 text-slate-300">{{ __('nav.login') }}</a>
+                    <a href="{{ route('register') }}" class="px-3 py-2 rounded-lg hover:bg-slate-800 text-slate-300">{{ __('nav.register') }}</a>
+                </div>
+            @else
+                <div class="grid grid-cols-2 gap-1 text-sm">
+                    <a href="{{ route('account.show') }}" class="px-3 py-2 rounded-lg hover:bg-slate-800 text-slate-300">{{ __('nav.account') }}</a>
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" class="w-full text-start px-3 py-2 rounded-lg hover:bg-slate-800 text-slate-300">{{ __('nav.logout') }}</button>
+                    </form>
+                </div>
+            @endguest
         </div>
 
         {{-- Mobile theme toggle --}}
@@ -387,6 +452,15 @@
             </div>
         </div>
 
+        {{-- Newsletter signup --}}
+        <div class="border-t border-slate-800/60 pt-6 mb-2">
+            <div class="max-w-lg mx-auto text-center">
+                <p class="text-sm font-bold text-white mb-1">{{ __('newsletter.title') }}</p>
+                <p class="text-xs text-slate-500 mb-3">{{ __('newsletter.desc') }}</p>
+                <x-newsletter-signup-form placement="footer" />
+            </div>
+        </div>
+
         {{-- Trust badges --}}
         <div class="border-t border-slate-800/60 pt-6 mb-4">
             <div class="flex flex-wrap justify-center gap-4 text-xs text-slate-600">
@@ -420,6 +494,7 @@
 </footer>
 
 <x-cookie-consent />
+<x-newsletter-popup />
 <x-analytics />
 
 @stack('scripts')
