@@ -88,6 +88,10 @@
     </style>
     @endif
 
+    {{-- Google AdSense — site verification and ads. Same publisher ID as public/ads.txt --}}
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8794687578753451"
+         crossorigin="anonymous"></script>
+
     @stack('head')
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased"
