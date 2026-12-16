@@ -1,8 +1,7 @@
 @import 'tailwindcss';
 
-/* font-display is `optional` in every @font-face: with `swap`, a font that
-   arrived late reflowed the whole page (measured CLS 0.70-0.90). `optional`
-   gives it ~100 ms, then keeps the fallback for that page view. */
+/* Text shows at once in a fallback face of the same size, then swaps: the
+   page does not move when a font arrives late. */
 @import './_fonts.generated.css';
 @import './tokens.css';
 @import './base.css';

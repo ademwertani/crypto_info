@@ -1,4 +1,8 @@
-{{-- Global market ticker bar — injected at the very top of every page --}}
+{{--
+    Global market ticker bar — injected at the very top of every page.
+    $trackedCount is the number of coins this site follows; CoinGecko's own
+    count of every coin in existence is not shown here, it read like ours.
+--}}
 @php
     $ticker = Cache::remember('global_ticker_stats', 300, function () {
         try {
@@ -7,18 +11,16 @@
             return [];
         }
     });
-    $coins = !empty($ticker['active_cryptocurrencies']) ? number_format($ticker['active_cryptocurrencies']) : '250+';
-    $mcap  = !empty($ticker['total_market_cap']) ? '$' . number_format($ticker['total_market_cap'] / 1e12, 2) . 'T' : '—';
 @endphp
 
-<div class="border-b border-line bg-surface text-xs text-ink-muted" role="status" aria-label="Live global market stats">
-    <div class="mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8">
-        <div class="flex items-center justify-between h-8 gap-4 overflow-x-auto scrollbar-none">
-            <div class="flex items-center gap-4 shrink-0">
-                <span class="whitespace-nowrap text-ink-soft">{{ $coins }} cryptos</span>
-                <span class="hidden sm:inline whitespace-nowrap">{{ $mcap }} cap</span>
-            </div>
-            <span class="hidden whitespace-nowrap font-medium text-up sm:inline">Live</span>
-        </div>
+<div class="border-b border-line bg-surface text-xs text-ink-muted">
+    <div class="page-width flex h-8 items-center gap-x-5">
+        @if ($trackedCount)
+        <span class="whitespace-nowrap text-ink-soft">{{ __('home.tracked', ['count' => $trackedCount]) }}</span>
+        @endif
+        @if (! empty($ticker['total_market_cap']))
+        <span class="hidden whitespace-nowrap sm:inline">{{ __('home.global_cap') }} <span class="figure font-semibold text-ink-soft"><x-money :value="$ticker['total_market_cap']" /></span></span>
+        @endif
+        <span class="ms-auto whitespace-nowrap font-medium text-up sm:hidden">{{ __('common.live') }}</span>
     </div>
 </div>

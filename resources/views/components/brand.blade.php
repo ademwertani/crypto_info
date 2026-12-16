@@ -5,7 +5,7 @@
     <span class="flex flex-col leading-none">
         <span class="text-base font-bold tracking-tight text-ink">Crypto<span class="text-accent">Info</span></span>
         @if ($tagline)
-        <span class="mt-0.5 text-[10px] font-medium uppercase tracking-wider text-ink-faint">Live Market Data</span>
+        <span class="mt-0.5 text-[10px] font-medium uppercase tracking-wider text-ink-faint max-[22.5rem]:hidden">{{ __('home.tagline') }}</span>
         @endif
     </span>
 </a>

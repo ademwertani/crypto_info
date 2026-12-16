@@ -1,297 +1,121 @@
 @extends('layouts.app')
+@inject('market', 'App\Services\HomeMarketService')
+@php
+    // The homepage proper: page 1, no search. The other pages are the table alone.
+    $isHome = ! empty($stats) && $search === '';
+    $heading = $isHome ? 'h2' : 'h1';
+@endphp
+
+@push('head')
+    @vite(['resources/css/home.css', 'resources/js/home.js'])
+@endpush
+
+@if ($isHome)
+@section('hero')
+    @include('home.hero')
+    <div class="page-width">@include('home.overview')</div>
+@endsection
+@endif
+
 @section('content')
 
-{{-- Phase 1-3: Hero + market overview (page 1, no search) --}}
-@if(!empty($stats) && $search === '')
-    @include('partials.hero', ['stats' => $stats])
-@else
-    {{-- Hero (which carries the page's H1) is skipped on paginated/search views — keep exactly one H1 for SEO/a11y --}}
-    <h1 class="sr-only">
-        @if($search !== '')
-            {{ __('market.today_prices') }} — "{{ $search }}"
-        @else
-            {{ __('market.today_prices') }}
-        @endif
-    </h1>
+@if ($isHome && $market->coins()->isNotEmpty())
+    @include('home.movers')
 @endif
 
-<div class="mb-5 flex items-end justify-between gap-4 flex-wrap">
-    <div>
-        <h2 class="text-xl font-bold text-white">{{ __('market.today_prices') }}</h2>
-        <p class="text-sm text-slate-400 mt-0.5">
-            {{ str_replace([':first',':last',':total'], [$cryptos->firstItem(), $cryptos->lastItem(), number_format($cryptos->total())], __('market.showing')) }}
-            &nbsp;·&nbsp;
-            <span x-show="$store.liveprices.binanceConnected" x-cloak class="inline-flex items-center gap-2 text-emerald-400">
-                <span class="live-dot" aria-hidden="true"></span>
-                {{ __('market.live_binance') }}
-            </span>
-            <span x-show="!$store.liveprices.binanceConnected && $store.liveprices.reverbConnected" x-cloak class="text-blue-400">{{ __('common.live') }}</span>
-            <span x-show="!$store.liveprices.connected" x-cloak class="text-slate-500">{{ __('market.synced') }}</span>
-        </p>
-    </div>
-    <div class="flex flex-wrap items-center gap-2">
-        <a href="{{ route('market.gainers') }}" class="chip">📈 Gainers</a>
-        <a href="{{ route('market.losers') }}" class="chip">📉 Losers</a>
-        <a href="{{ route('market.trending') }}" class="chip">🔥 Trending</a>
-        <a href="{{ route('crypto.compare', ['slugA'=>'bitcoin','slugB'=>'ethereum']) }}" class="chip">⚖️ Compare</a>
-    </div>
-</div>
+<section @class(['home-section' => $isHome]) id="prices" aria-labelledby="prices-title">
+    <header class="section-head section-head-link">
+        <div>
+            <{{ $heading }} id="prices-title">{{ $search === '' ? __('market.today_prices') : __('home.results_for', ['query' => $search]) }}</{{ $heading }}>
+            @if ($cryptos->isNotEmpty())
+            <p>
+                {{ __('market.showing', ['first' => $cryptos->firstItem(), 'last' => $cryptos->lastItem(), 'total' => number_format($cryptos->total())]) }}
+                <span aria-hidden="true">·</span>
+                <span x-show="$store.liveprices.binanceConnected" x-cloak class="text-up"><span class="live-dot me-1" aria-hidden="true"></span>{{ __('market.live_binance') }}</span>
+                <span x-show="!$store.liveprices.binanceConnected && $store.liveprices.reverbConnected" x-cloak class="text-accent">{{ __('common.live') }}</span>
+                <span x-show="!$store.liveprices.connected">{{ __('market.synced') }}</span>
+            </p>
+            @endif
+        </div>
+        <nav class="table-links" aria-label="{{ __('footer.market') }}">
+            @if ($search !== '')
+            <a href="{{ route('crypto.index') }}" class="chip"><x-ui.icon name="close" class="h-3.5 w-3.5" />{{ __('btn.clear') }}</a>
+            @endif
+            <a href="{{ route('market.gainers') }}" class="chip">{{ __('nav.gainers') }}</a>
+            <a href="{{ route('market.losers') }}" class="chip">{{ __('nav.losers') }}</a>
+            <a href="{{ route('market.trending') }}" class="chip">{{ __('nav.trending') }}</a>
+            <a href="{{ route('crypto.compare', ['slugA' => 'bitcoin', 'slugB' => 'ethereum']) }}" class="chip">{{ __('nav.compare') }}</a>
+        </nav>
+    </header>
 
-@if ($search !== '')
-    <div class="mb-4 flex items-center gap-2 text-sm text-slate-400">
-        <span>Results for <span class="font-semibold text-white">"{{ e($search) }}"</span></span>
-        <a href="{{ route('crypto.index') }}" class="ml-2 rounded border border-slate-700 px-2 py-0.5 text-xs hover:border-slate-500 hover:text-white transition">✕ Clear</a>
-    </div>
-@endif
-
-@if ($cryptos->isEmpty())
-    <div class="flex flex-col items-center justify-center gap-3 py-20 text-slate-500">
-        <p class="font-medium">No cryptocurrencies found.</p>
+    @if ($cryptos->isEmpty())
+    <div class="no-coins">
+        <p>{{ $search === '' ? __('market.no_results') : __('home.search_empty') }}</p>
         @if ($search !== '')
-            <a href="{{ route('crypto.index') }}" class="text-blue-400 hover:underline text-sm">View all →</a>
-        @else
-            <p class="text-sm">Run <code class="rounded bg-slate-800 px-1">php artisan app:fetch-crypto-data</code></p>
+        <a href="{{ route('crypto.index') }}" class="btn btn-secondary">{{ __('home.view_all') }}</a>
+        @elseif (app()->isLocal())
+        <p><code>php artisan app:fetch-crypto-data --env=local</code></p>
         @endif
     </div>
-@else
+    @else
+    @php $collapsed = $isHome && $cryptos->count() > 20; @endphp
+    @include('home.table', ['collapsed' => $collapsed])
 
-<div class="overflow-x-auto rounded-xl border border-slate-800/80 bg-slate-900/40">
-    <table class="w-full text-sm" aria-label="Cryptocurrency prices">
-        <thead>
-            <tr class="border-b border-slate-800 bg-slate-900/80 text-2xs uppercase tracking-wider text-slate-500">
-                <th scope="col" class="px-2 py-3 w-8"><span class="sr-only">{{ __('watchlist.column_label') }}</span></th>
-                <th scope="col" class="px-4 py-3 text-right w-10">#</th>
-                <th scope="col" class="px-4 py-3 text-left min-w-[180px]">{{ __('table.name') }}</th>
-                <th scope="col" class="px-4 py-3 text-right">{{ __('table.price') }}</th>
-                <th scope="col" class="px-4 py-3 text-right w-16">{{ __('table.1h') }}</th>
-                <th scope="col" class="px-4 py-3 text-right w-16">{{ __('table.24h') }}</th>
-                <th scope="col" class="px-4 py-3 text-right w-16">{{ __('table.7d') }}</th>
-                <th scope="col" class="px-4 py-3 text-right min-w-[110px]">{{ __('table.market_cap') }}</th>
-                <th scope="col" class="px-4 py-3 text-right min-w-[110px]">{{ __('table.volume') }}</th>
-                <th scope="col" class="hidden lg:table-cell px-4 py-3 text-center w-24">{{ __('table.chart_7d') }}</th>
-                <th scope="col" class="hidden xl:table-cell px-4 py-3 text-center w-16">{{ __('table.compare') }}</th>
-            </tr>
-        </thead>
-        <tbody class="divide-y divide-slate-800/50">
-            @foreach ($cryptos as $coin)
-            @php
-                $spark  = $coin->sparkline_7d ? (is_string($coin->sparkline_7d) ? json_decode($coin->sparkline_7d, true) : $coin->sparkline_7d) : [];
-                $chg7d  = (float)($coin->price_change_percentage_7d_in_currency ?? 0);
-            @endphp
-            <tr class="group hover:bg-slate-800/30 transition-colors cursor-pointer coin-row"
-                data-live-price
-                x-data="priceRow('{{ $coin->slug }}', {{ (float)$coin->current_price }}, {{ (float)($coin->price_change_percentage_24h_in_currency ?? 0) }})"
-                x-init="init()"
-                :class="flashClass"
-                tabindex="0"
-                aria-label="View {{ e($coin->name) }} price details"
-                onclick="window.location='{{ route('crypto.show', $coin->slug) }}'"
-                onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.location='{{ route('crypto.show', $coin->slug) }}';}">
-
-                <td class="px-2 py-3.5" onclick="event.stopPropagation()">
-                    <x-watchlist-star :crypto-id="$coin->id" :favorited="in_array($coin->id, $watchlistedIds)" />
-                </td>
-
-                <td class="px-4 py-3.5 text-right text-ink-faint text-xs tabular-nums">{{ $coin->market_cap_rank ?? '—' }}</td>
-
-                <td class="px-4 py-3.5">
-                    <a href="{{ route('crypto.show', $coin->slug) }}" class="flex items-center gap-3" onclick="event.stopPropagation()">
-                        @if ($coin->image_url)
-                            <img src="{{ $coin->displayImageUrl() }}" alt="{{ e($coin->name) }}" class="h-7 w-7 rounded-full shrink-0" loading="lazy" width="28" height="28">
-                        @else
-                            <div class="h-7 w-7 rounded-full bg-slate-700 flex items-center justify-center text-xs font-bold shrink-0" aria-hidden="true">{{ strtoupper(substr($coin->symbol,0,2)) }}</div>
-                        @endif
-                        <div>
-                            <p class="font-semibold text-white group-hover:text-blue-400 transition-colors leading-tight">{{ e($coin->name) }}</p>
-                            <p class="text-xs text-slate-500 uppercase font-medium">{{ e($coin->symbol) }}</p>
-                        </div>
-                    </a>
-                </td>
-
-                {{-- Live price via Binance --}}
-                <td class="px-4 py-3.5 text-right font-semibold tabular-nums text-white" x-text="formattedPrice"></td>
-
-                {{-- 1h change --}}
-                <td class="px-4 py-3.5 text-right tabular-nums">
-                    @if ($coin->price_change_percentage_1h_in_currency !== null)
-                        <x-percent-badge :value="$coin->price_change_percentage_1h_in_currency" />
-                    @else <span class="text-slate-600">—</span> @endif
-                </td>
-
-                {{-- 24h change — live via Binance --}}
-                <td class="px-4 py-3.5 text-right tabular-nums">
-                    <span :class="change24hColor" class="inline-flex items-center gap-1 font-medium">
-                        <span class="text-[0.6rem] leading-none" x-text="change24hArrow"></span>
-                        <span x-text="change24hLabel"></span>
-                    </span>
-                </td>
-
-                {{-- 7d change --}}
-                <td class="px-4 py-3.5 text-right tabular-nums">
-                    @if ($coin->price_change_percentage_7d_in_currency !== null)
-                        <x-percent-badge :value="$coin->price_change_percentage_7d_in_currency" />
-                    @else <span class="text-slate-600">—</span> @endif
-                </td>
-
-                {{-- Market Cap --}}
-                <td class="px-4 py-3.5 text-right tabular-nums text-slate-300">
-                    @if ($coin->market_cap) ${{ number_format((float)$coin->market_cap/1e9, 2) }}B
-                    @else <span class="text-slate-600">—</span> @endif
-                </td>
-
-                {{-- Volume --}}
-                <td class="px-4 py-3.5 text-right tabular-nums text-slate-300">
-                    @if ($coin->total_volume) ${{ number_format((float)$coin->total_volume/1e9, 2) }}B
-                    @else <span class="text-slate-600">—</span> @endif
-                </td>
-
-                {{-- Sparkline 7d --}}
-                <td class="hidden lg:table-cell px-4 py-3.5 text-center">
-                    @if(!empty($spark))
-                        <svg class="sparkline mx-auto"
-                             width="80" height="32"
-                             data-prices="{{ json_encode(array_values($spark)) }}"
-                             data-change="{{ $chg7d }}"
-                             aria-label="{{ $chg7d >= 0 ? 'Up' : 'Down' }} {{ abs($chg7d) }}% in 7 days"
-                             role="img">
-                        </svg>
-                    @else
-                        <span class="text-slate-700 text-xs">—</span>
-                    @endif
-                </td>
-
-                {{-- Compare shortcut --}}
-                <td class="hidden xl:table-cell px-4 py-3 text-center"
-                    onclick="event.stopPropagation()"
-                    onkeydown="event.stopPropagation()">
-                    <a href="{{ route('crypto.compare', ['slugA' => $coin->slug, 'slugB' => 'bitcoin']) }}"
-                       class="rounded-md border border-slate-700/50 px-2 py-1 text-2xs text-slate-500 hover:border-blue-600/50 hover:text-blue-400 transition"
-                       title="Compare {{ $coin->name }} vs Bitcoin">
-                        vs BTC
-                    </a>
-                </td>
-            </tr>
-            @endforeach
-        </tbody>
-    </table>
-</div>
-
-@if ($cryptos->hasPages())
-    <div class="mt-6 flex justify-center">
+    <div class="table-foot">
+        @if ($collapsed)
+        <button type="button" class="btn btn-secondary" data-show-rows>{{ __('home.show_rows', ['count' => $cryptos->count()]) }}</button>
+        <noscript><style>.coins[data-collapsed] tr { display: table-row !important } [data-show-rows] { display: none }</style></noscript>
+        @endif
+        @if ($cryptos->hasPages())
         {{ $cryptos->appends(['search' => $search])->links() }}
+        @endif
     </div>
-@endif
+    @endif
+</section>
 
-@endif
-
-@if(!empty($homeSections) && $search === '')
-    @include('partials.home-content-sections', $homeSections)
+@if ($isHome && ! empty($homeSections))
+    @include('home.insights')
+    @include('home.news', $homeSections)
+    @include('home.learn', $homeSections)
 @endif
 
 @endsection
 
 @push('scripts')
 <script>
-// ── Sparkline renderer ───────────────────────────────────────────────────
-(function renderSparklines() {
-    const svgs = document.querySelectorAll('svg.sparkline');
-    svgs.forEach(svg => {
-        const prices = JSON.parse(svg.dataset.prices || '[]');
-        const change = Number.parseFloat(svg.dataset.change || '0');
-        if (prices.length < 2) return;
-
-        const W = 80, H = 32, PAD = 2;
-        const min = Math.min(...prices);
-        const max = Math.max(...prices);
-        const rng = max - min || 1;
-
-        const pts = prices.map((p, i) => {
-            const x = PAD + (i / (prices.length - 1)) * (W - PAD * 2);
-            const y = PAD + (1 - (p - min) / rng) * (H - PAD * 2);
-            return `${x.toFixed(1)},${y.toFixed(1)}`;
-        });
-
-        const color = change >= 0 ? 'var(--up)' : 'var(--down)';
-
-        // Filled area
-        const first = pts[0].split(',');
-        const last  = pts[pts.length - 1].split(',');
-        const polygon = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
-        polygon.setAttribute('points', [
-            `${PAD},${H - PAD}`,
-            ...pts,
-            `${W - PAD},${H - PAD}`
-        ].join(' '));
-        polygon.setAttribute('fill', color);
-        polygon.setAttribute('fill-opacity', '0.1');
-        svg.appendChild(polygon);
-
-        // Line
-        const polyline = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
-        polyline.setAttribute('points', pts.join(' '));
-        polyline.setAttribute('fill', 'none');
-        polyline.setAttribute('stroke', color);
-        polyline.setAttribute('stroke-width', '1.5');
-        polyline.setAttribute('stroke-linejoin', 'round');
-        polyline.setAttribute('stroke-linecap', 'round');
-        svg.appendChild(polyline);
-    });
-})();
-
-// ── Price row Alpine component ────────────────────────────────────────────
-function priceRow(slug, initialPrice, initialChange24h) {
+// A price that follows the live feed. Defined here, not in home.js: Alpine
+// looks for it as soon as it starts.
+function priceRow(slug, price, change24h) {
     return {
-        slug,
-        price:     initialPrice,
-        change24h: initialChange24h,
+        price,
+        change24h,
         flashClass: '',
-        _timer:     null,
+        _timer: null,
 
         init() {
-            // Watching this row's own key, not the whole prices object —
-            // with deep:true on the shared store, every one of the (up to
-            // 50) rows on this page re-ran its full watcher on every tick
-            // for ANY coin, not just its own; at Binance's tick rate across
-            // ~65 pairs that's enough main-thread work to make the page
-            // stop responding entirely. Bracket notation (not
-            // `.${this.slug}`) because slugs contain hyphens, which would
-            // otherwise parse as a subtraction expression.
-            this.$watch(`$store.liveprices.prices['${this.slug}']`, (live) => {
-                if (!live) return;
-                const prev = this.price;
-                if (live.price !== prev) {
-                    this._flash(live.price > prev ? 'flash-up' : 'flash-down');
-                    this.price     = live.price;
-                    this.change24h = live.change_24h;
-                }
+            // This row's own key only: a deep watcher on the whole store ran
+            // every row on every tick and froze the page. Brackets because
+            // slugs contain hyphens.
+            this.$watch(`$store.liveprices.prices['${slug}']`, (live) => {
+                if (!live || live.price === this.price) return;
+                clearTimeout(this._timer);
+                this.flashClass = live.price > this.price ? 'flash-up' : 'flash-down';
+                this._timer = setTimeout(() => { this.flashClass = ''; }, 1100);
+                this.price = live.price;
+                this.change24h = live.change_24h;
             });
         },
 
-        _flash(cls) {
-            clearTimeout(this._timer);
-            this.flashClass = cls;
-            this._timer = setTimeout(() => { this.flashClass = ''; }, 1100);
-        },
-
+        // Same rules as Cryptocurrency::formattedPrice() and components/change.blade.php.
         get formattedPrice() {
             const p = this.price;
-            if (!p) return '$0.00';
-            if (p < 0.000001) return '$' + p.toFixed(10);
-            if (p < 0.0001)   return '$' + p.toFixed(8);
-            if (p < 0.01)     return '$' + p.toFixed(6);
-            if (p < 1)        return '$' + p.toFixed(4);
-            return '$' + p.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            const decimals = p === 0 || p >= 1 ? 2 : p >= 0.01 ? 4 : p >= 0.00001 ? 6 : 10;
+            return '$' + p.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
         },
-
-        get change24hColor() {
-            return this.change24h >= 0 ? 'text-emerald-400' : 'text-red-400';
-        },
-        get change24hArrow() {
-            return this.change24h >= 0 ? '▲' : '▼';
-        },
-        get change24hLabel() {
-            return `${Math.abs(this.change24h).toFixed(2)}%`;
-        },
+        get rounded() { return Math.round(this.change24h * 100) / 100; },
+        get changeTone() { return { 'tone-up': this.rounded > 0, 'tone-down': this.rounded < 0, 'tone-neutral': this.rounded === 0 }; },
+        get changeSign() { return this.rounded > 0 ? '+' : this.rounded < 0 ? '−' : ''; },
+        get changeLabel() { return Math.abs(this.rounded).toFixed(2) + '%'; },
     };
 }
 </script>

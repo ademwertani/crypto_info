@@ -81,6 +81,7 @@
       <script async src="https://appsha-prm.ctengine.io/js/script.js?wkey=fOs22AxjvB"></script>
     
 {{-- ── Global ticker bar ─────────────────────────────────────────────────── --}}
+@php $trackedCount = \App\Services\HomeMarketService::trackedCount(); @endphp
 @include('partials.global-ticker')
 
 {{-- ── Header ─────────────────────────────────────────────────────────────── --}}
@@ -122,7 +123,8 @@
 
             <x-brand tagline />
 
-            {{-- Search --}}
+            {{-- Search: the homepage has its own, larger one --}}
+            @sectionMissing('hero')
             <form method="GET" action="{{ route('crypto.index') }}"
                   class="relative hidden flex-1 sm:block lg:max-w-xl"
                   role="search"
@@ -133,6 +135,7 @@
                        placeholder="{{ __('nav.search_placeholder') }}" autocomplete="off"
                        class="field border-line-strong ps-10">
             </form>
+            @endif
 
             <div class="ms-auto flex shrink-0 items-center gap-1 sm:gap-2">
 
@@ -267,103 +270,108 @@
 </header>
 
 {{-- ── Main ────────────────────────────────────────────────────────────────── --}}
-<main class="flex-1 mx-auto w-full max-w-screen-xl px-4 sm:px-6 lg:px-8 py-6 lg:py-8">
-    @yield('content')
+<main class="flex-1">
+    @yield('hero')
+    <div class="page-width py-6 lg:py-8">
+        @yield('content')
+    </div>
 </main>
 
 {{-- ── Footer ─────────────────────────────────────────────────────────────── --}}
-<footer class="mt-8 border-t border-line pt-12 pb-8 text-ink-muted">
-    <div class="mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-2 md:grid-cols-5 gap-8 mb-8">
+@php
+    $footerColumns = [
+        __('footer.market') => [
+            [route('market.gainers'),           __('footer.top_gainers')],
+            [route('market.losers'),            __('footer.top_losers')],
+            [route('market.trending'),          __('footer.trending')],
+            [route('market.fear-greed'),        __('footer.fear_greed')],
+            [route('market.bitcoin-dominance'), __('footer.btc_dominance')],
+            [route('market.global-cap'),        __('footer.market_cap')],
+        ],
+        __('footer.content') => [
+            [route('news.index'),        __('footer.crypto_news')],
+            [route('blog.index'),        __('footer.blog')],
+            [route('guides.index'),      __('footer.guides')],
+            [route('platforms.compare'), __('footer.compare_platforms')],
+        ],
+        __('footer.company') => [
+            [route('pages.about'),    __('footer.about')],
+            [route('advertise.show'), __('footer.advertise')],
+            [route('pages.privacy'),  __('footer.privacy')],
+            [route('pages.terms'),    __('footer.terms')],
+        ],
+    ];
+    $partners = [
+        'binance' => ['Binance', 'https://www.binance.com/en/register?ref=CRYPTOINFO'],
+        'bybit' => ['Bybit', 'https://www.bybit.com/en/register?affiliate_id=CRYPTOINFO'],
+        'okx' => ['OKX', 'https://www.okx.com/join/CRYPTOINFO'],
+    ];
+@endphp
+<footer class="site-footer">
+    <div class="page-width">
+        <div class="footer-newsletter">
+            <div>
+                <h2>{{ __('newsletter.title') }}</h2>
+                <p>{{ __('newsletter.desc') }}</p>
+            </div>
+            <x-newsletter-signup-form placement="footer" />
+        </div>
 
-            {{-- Brand --}}
-            <div class="col-span-2 md:col-span-1">
-                <x-brand class="mb-4" />
-                <p class="mb-3 max-w-xs text-sm leading-relaxed">{{ __('footer.tagline') }}</p>
+        <div class="footer-columns">
+            <div class="footer-brand">
+                <x-brand />
+                <p>{{ __('footer.tagline') }}</p>
                 <p class="flex items-center gap-2 text-xs text-up">
                     <span class="live-dot" aria-hidden="true"></span>
                     {{ __('footer.live_data') }}
                 </p>
             </div>
 
-            <div>
-                <p class="label mb-3">{{ __('footer.market') }}</p>
-                <ul class="space-y-2 text-sm">
-                    <li><a href="{{ route('market.gainers') }}"           class="transition hover:text-ink">{{ __('footer.top_gainers') }}</a></li>
-                    <li><a href="{{ route('market.losers') }}"            class="transition hover:text-ink">{{ __('footer.top_losers') }}</a></li>
-                    <li><a href="{{ route('market.trending') }}"          class="transition hover:text-ink">{{ __('footer.trending') }}</a></li>
-                    <li><a href="{{ route('market.fear-greed') }}"        class="transition hover:text-ink">{{ __('footer.fear_greed') }}</a></li>
-                    <li><a href="{{ route('market.bitcoin-dominance') }}" class="transition hover:text-ink">{{ __('footer.btc_dominance') }}</a></li>
-                    <li><a href="{{ route('market.global-cap') }}"        class="transition hover:text-ink">{{ __('footer.market_cap') }}</a></li>
+            @foreach ($footerColumns as $heading => $links)
+            <nav aria-label="{{ $heading }}">
+                <p class="footer-heading">{{ $heading }}</p>
+                <ul>
+                    @foreach ($links as [$url, $label])
+                    <li><a href="{{ $url }}">{{ $label }}</a></li>
+                    @endforeach
                 </ul>
-            </div>
+            </nav>
+            @endforeach
 
             <div>
-                <p class="label mb-3">{{ __('footer.content') }}</p>
-                <ul class="space-y-2 text-sm">
-                    <li><a href="{{ route('blog.index') }}" class="transition hover:text-ink">{{ __('footer.blog') }}</a></li>
-                    <li><a href="{{ route('news.index') }}" class="transition hover:text-ink">{{ __('footer.crypto_news') }}</a></li>
-                    <li><a href="{{ route('guides.index') }}" class="transition hover:text-ink">{{ __('footer.guides') }}</a></li>
-                    <li><a href="{{ route('platforms.compare') }}" class="transition hover:text-ink">{{ __('footer.compare_platforms') }}</a></li>
-                </ul>
-            </div>
-
-            <div>
-                <p class="label mb-3">{{ __('footer.company') }}</p>
-                <ul class="space-y-2 text-sm">
-                    <li><a href="{{ route('pages.about') }}"       class="transition hover:text-ink">{{ __('footer.about') }}</a></li>
-                    <li><a href="{{ route('advertise.show') }}"    class="transition hover:text-ink">{{ __('footer.advertise') }}</a></li>
-                    <li><a href="{{ route('pages.privacy') }}"     class="transition hover:text-ink">{{ __('footer.privacy') }}</a></li>
-                    <li><a href="{{ route('pages.terms') }}"       class="transition hover:text-ink">{{ __('footer.terms') }}</a></li>
-                </ul>
-            </div>
-
-            <div>
-                <p class="label mb-3">{{ __('footer.trade') }}</p>
-                <ul class="space-y-2 text-sm">
-                    <li><x-affiliate-link href="https://www.binance.com/en/register?ref=CRYPTOINFO" network="binance" placement="footer" class="transition hover:text-ink">Binance ↗</x-affiliate-link></li>
-                    <li><x-affiliate-link href="https://www.bybit.com/en/register?affiliate_id=CRYPTOINFO" network="bybit" placement="footer" class="transition hover:text-ink">Bybit ↗</x-affiliate-link></li>
-                    <li><x-affiliate-link href="https://www.okx.com/join/CRYPTOINFO" network="okx" placement="footer" class="transition hover:text-ink">OKX ↗</x-affiliate-link></li>
+                <p class="footer-heading">{{ __('home.partner_links') }}</p>
+                <ul>
+                    @foreach ($partners as $network => [$name, $url])
+                    <li><x-affiliate-link :href="$url" :network="$network" placement="footer">{{ $name }} ↗</x-affiliate-link></li>
+                    @endforeach
                 </ul>
             </div>
         </div>
 
-        {{-- Newsletter signup --}}
-        <div class="mb-6 border-t border-line pt-8">
-            <div class="mx-auto max-w-lg text-center">
-                <p class="mb-1 text-base font-bold text-ink">{{ __('newsletter.title') }}</p>
-                <p class="mb-4 text-sm">{{ __('newsletter.desc') }}</p>
-                <x-newsletter-signup-form placement="footer" />
-            </div>
-        </div>
+        <ul class="footer-trust">
+            @foreach ([
+                __('trust.realtime'),
+                __('trust.coingecko'),
+                ...($trackedCount ? [__('home.tracked', ['count' => $trackedCount])] : []),
+                __('trust.free'),
+                __('trust.transparent'),
+            ] as $promise)
+            <li><x-ui.icon name="check" class="h-3.5 w-3.5 text-up" />{{ $promise }}</li>
+            @endforeach
+        </ul>
 
-        {{-- Trust badges --}}
-        <div class="mb-6 border-t border-line pt-6">
-            <div class="flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs">
-                <span class="flex items-center gap-1.5"><x-ui.icon name="check" class="h-3.5 w-3.5 text-up" /> {{ __('trust.realtime') }}</span>
-                <span class="flex items-center gap-1.5"><x-ui.icon name="check" class="h-3.5 w-3.5 text-up" /> {{ __('trust.coingecko') }}</span>
-                <span class="flex items-center gap-1.5"><x-ui.icon name="check" class="h-3.5 w-3.5 text-up" /> {{ __('trust.coins') }}</span>
-                <span class="flex items-center gap-1.5"><x-ui.icon name="check" class="h-3.5 w-3.5 text-up" /> {{ __('trust.free') }}</span>
-                <span class="flex items-center gap-1.5"><x-ui.icon name="check" class="h-3.5 w-3.5 text-up" /> {{ __('trust.transparent') }}</span>
-            </div>
-        </div>
-
-        <div class="flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-ink-faint">
+        <div class="footer-legal">
             <p>
-                {{ __('footer.data_by') }}
-                <a href="https://www.coingecko.com" target="_blank" rel="noopener" class="text-link">CoinGecko</a>
-                &amp;
-                <a href="https://alternative.me" target="_blank" rel="noopener" class="text-link">Alternative.me</a>
-                &nbsp;·&nbsp;
-                {{ str_replace(':year', date('Y'), __('footer.copyright')) }}
+                {{ __('footer.copyright', ['year' => date('Y')]) }}
                 {{ __('footer.not_financial') }}.
+                {{ __('footer.data_by') }}
+                <a href="https://www.coingecko.com" target="_blank" rel="noopener">CoinGecko</a>,
+                <a href="https://alternative.me" target="_blank" rel="noopener">Alternative.me</a>.
             </p>
             <p>
-                <a href="/sitemap.xml" class="cursor-pointer transition hover:text-ink">{{ __('footer.sitemap') }}</a>
-                &nbsp;·&nbsp;
-                <a href="/robots.txt" class="cursor-pointer transition hover:text-ink">{{ __('footer.robots') }}</a>
-                &nbsp;·&nbsp;
-                <button type="button" @click="$store.consent.open()" class="cursor-pointer transition hover:text-ink">{{ __('footer.cookies') }}</button>
+                <a href="/sitemap.xml">{{ __('footer.sitemap') }}</a>
+                <a href="/robots.txt">{{ __('footer.robots') }}</a>
+                <button type="button" @click="$store.consent.open()">{{ __('footer.cookies') }}</button>
             </p>
         </div>
     </div>

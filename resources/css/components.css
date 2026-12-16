@@ -160,6 +160,22 @@
         line-height: 1rem;
     }
 
+    /* A price change: the arrow is drawn here, the sign is in the text. */
+    .change { color: var(--tone); font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+    .change::before {
+        content: '';
+        display: inline-block;
+        inline-size: 0.5em;
+        block-size: 0.4em;
+        margin-inline-end: 0.3em;
+        background-color: currentColor;
+        clip-path: polygon(50% 0, 100% 100%, 0 100%);
+        vertical-align: 0.13em;
+    }
+    .change.tone-down::before { transform: scaleY(-1); }
+    .change.tone-neutral::before { display: none; }
+    .change-pill { display: inline-block; padding: 0.1875rem 0.5rem; border-radius: 0.375rem; background-color: color-mix(in oklab, var(--tone) 12%, transparent); }
+
     .alert {
         padding: 0.75rem 1rem;
         border: 1px solid color-mix(in oklab, var(--tone) 32%, transparent);
@@ -283,86 +299,73 @@
         animation: live-dot 2.4s ease-out infinite;
     }
 
-    /* ── Hero stage: text on one side, the globe on the other ──────────── */
-    .stage {
+    /* ── Page ──────────────────────────────────────────────────────────── */
+    .page-width { inline-size: 100%; max-inline-size: 80rem; margin-inline: auto; padding-inline: 1rem; }
+    @media (width >= 40rem) { .page-width { padding-inline: 1.5rem; } }
+    @media (width >= 64rem) { .page-width { padding-inline: 2rem; } }
+
+    /* The page ends on the curve of the globe, lit from above. */
+    .site-footer {
         position: relative;
         isolation: isolate;
         overflow: hidden;
-        border: 1px solid var(--line);
-        border-radius: 1.25rem;
-        background-color: var(--surface);
-        box-shadow: var(--card-shadow);
+        margin-block-start: 3rem;
+        padding-block: 4rem 2rem;
+        color: var(--ink-muted);
+        font-size: 0.875rem;
+        line-height: 1.375rem;
     }
-
-    .stage-body { position: relative; overflow: hidden; padding: 2rem 1.25rem 7.5rem; }
-    @media (width >= 40rem) { .stage-body { padding-inline: 2rem; } }
-    @media (width >= 64rem) { .stage-body { padding: 3.5rem 2.5rem; } }
-
-    /* Always the same size: the picture, or the 3D scene that replaces it,
-       can arrive late without moving the page. On a phone the globe rises
-       under the text, in the space the body keeps for it. */
-    .stage-visual {
+    .site-footer::before {
+        content: '';
         position: absolute;
         z-index: -1;
-        inset-block-end: -24rem;
+        inset-block-start: 1px;
         inset-inline-start: 50%;
-        inline-size: 30rem;
-        margin-inline-start: -15rem;
+        inline-size: max(360vw, 110rem);
         aspect-ratio: 1;
-        pointer-events: none;
+        border-radius: 50%;
+        background:
+            radial-gradient(closest-side, transparent 93%, color-mix(in oklab, var(--accent) calc(var(--glow) * 90%), transparent)),
+            var(--surface);
+        box-shadow: inset 0 1px 0 color-mix(in oklab, var(--accent) 60%, transparent);
+        translate: -50% 0;
     }
-    @media (width >= 64rem) {
-        .stage-visual {
-            inset-block-end: -11rem;
-            inset-inline: auto -5rem;
-            inline-size: 31rem;
-            margin-inline-start: 0;
-        }
-    }
-    @media (width >= 80rem) {
-        .stage-visual { inset-block-end: -12rem; inset-inline-end: -2rem; inline-size: 35rem; }
-    }
-    .stage-visual > canvas { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; }
+    html[dir='rtl'] .site-footer::before { translate: 50% 0; }
+    .site-footer a:hover, .site-footer button:hover { color: var(--ink); }
+    .site-footer .btn:hover { color: var(--on-accent); }
 
-    .stage-globe,
-    .stage-globe::after { position: absolute; inset: 0; border-radius: 50%; }
-    .stage-globe {
-        background: radial-gradient(circle at 32% 26%,
-            color-mix(in oklab, var(--accent) 26%, var(--surface)),
-            color-mix(in oklab, var(--violet) 10%, var(--canvas)) 62%,
-            var(--canvas));
-        box-shadow:
-            inset 1.5px 1.5px 0 -0.5px color-mix(in oklab, var(--accent) 75%, transparent),
-            inset 22px 22px 60px -30px color-mix(in oklab, var(--accent) 60%, transparent),
-            -18px -18px 90px -30px color-mix(in oklab, var(--accent) calc(var(--glow) * 300%), transparent);
-    }
-    .stage-globe::after {
-        content: '';
-        background: linear-gradient(135deg, var(--accent) 10%, var(--violet) 75%);
-        mask: url('/images/globe-dots.svg') center / 100% 100% no-repeat;
-    }
+    .footer-newsletter { display: grid; gap: 1.5rem; align-items: center; padding-block-end: 3.5rem; }
+    .footer-newsletter h2 { color: var(--ink); font-size: 1.625rem; font-weight: 700; line-height: 1.2; }
+    .footer-newsletter h2 + p { max-inline-size: 30rem; margin-block-start: 0.625rem; font-size: 0.9375rem; line-height: 1.5rem; }
 
-    .stage-figures {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 1px;
-        border-block-start: 1px solid var(--line);
-        background-color: var(--line);
-    }
+    .footer-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.25rem 1.5rem; padding-block: 2.5rem; border-block-start: 1px solid var(--line); }
+    .footer-brand { grid-column: 1 / -1; display: grid; gap: 0.875rem; align-content: start; max-inline-size: 18rem; }
+    .footer-heading { margin-block-end: 0.5rem; color: var(--ink); font-size: 0.8125rem; font-weight: 600; }
+    .footer-columns li a { display: inline-block; padding-block: 0.3125rem; transition: color 0.15s ease; }
+
+    .footer-trust { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; padding-block: 1.25rem; border-block: 1px solid var(--line); font-size: 0.75rem; }
+    .footer-trust li { display: flex; align-items: center; gap: 0.375rem; }
+
+    .footer-legal { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 2rem; padding-block-start: 1.25rem; font-size: 0.75rem; }
+    .footer-legal p:first-child a { color: var(--accent); }
+    .footer-legal p:last-child { display: flex; gap: 1.25rem; }
+    .footer-legal p:last-child :is(a, button) { display: inline-block; min-block-size: 1.75rem; line-height: 1.75rem; }
+    .footer-legal button { cursor: pointer; }
+
     @media (width >= 48rem) {
-        .stage-figures { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        .site-footer { padding-block-start: 6.5rem; }
+        .footer-newsletter { grid-template-columns: 1.1fr 1fr; gap: 3rem; }
+        .footer-newsletter h2 { font-size: 2rem; }
+        .footer-columns { grid-template-columns: 1.7fr repeat(4, minmax(0, 1fr)); }
+        .footer-brand { grid-column: auto; }
     }
-    .stage-tile { padding: 1rem 1.25rem; background-color: var(--surface); }
-    @media (width >= 64rem) { .stage-tile { padding: 1.25rem 2.5rem; } }
-    a.stage-tile { transition: background-color 0.15s ease; }
-    a.stage-tile:hover { background-color: var(--raised); }
 
     /* Articles without a picture get a piece of the same globe. */
     .card-placeholder {
         block-size: 100%;
         background: linear-gradient(135deg, var(--accent), var(--violet));
         opacity: 0.45;
-        mask: url('/images/globe-dots.svg') 30% 22% / 46rem no-repeat;
+        mask: url('/images/globe-dots.svg') 64% 28% / 46rem no-repeat;
         transition: opacity 0.2s ease;
     }
     .group:hover > * > .card-placeholder { opacity: 0.8; }
@@ -420,8 +423,8 @@ html[dir='rtl'] .rtl-flip { transform: scaleX(-1); }
     contain-intrinsic-size: 0 220px;
 }
 
-@keyframes flash-up   { from { background-color: color-mix(in oklab, var(--up) 16%, transparent); } }
-@keyframes flash-down { from { background-color: color-mix(in oklab, var(--down) 16%, transparent); } }
+@keyframes flash-up   { from { background-color: color-mix(in oklab, var(--up) 9%, transparent); } }
+@keyframes flash-down { from { background-color: color-mix(in oklab, var(--down) 9%, transparent); } }
 @keyframes shimmer    { from { background-position: -200% 0; } to { background-position: 200% 0; } }
 @keyframes fade-in-up { from { opacity: 0; transform: translateY(10px); } }
 @keyframes live-dot {
