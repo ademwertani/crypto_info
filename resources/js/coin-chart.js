@@ -6,9 +6,12 @@
 // setTimeframe(), etc.) and market/compare.blade.php can use it.
 import * as LightweightCharts from 'lightweight-charts';
 import { loadPriceHistory } from './price-history';
+import { chartTheme, fade } from './chart-theme';
 
 globalThis.LightweightCharts = LightweightCharts;
 globalThis.loadPriceHistory = loadPriceHistory;
+globalThis.chartTheme = chartTheme;
+globalThis.fade = fade;
 
 // Module scripts are always deferred (run after the document is fully
 // parsed), so the classic inline chart-bootstrap scripts in those two

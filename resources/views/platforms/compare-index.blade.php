@@ -4,13 +4,7 @@
 
 <div class="max-w-3xl mx-auto">
 
-    <nav class="text-xs text-slate-500 mb-6" aria-label="Breadcrumb">
-        <ol class="flex items-center gap-1.5">
-            <li><a href="{{ route('crypto.index') }}" class="hover:text-white transition">Home</a></li>
-            <li aria-hidden="true">/</li>
-            <li class="text-slate-300">{{ __('platforms.title') }}</li>
-        </ol>
-    </nav>
+    <x-ui.breadcrumbs :current="__('platforms.title')" />
 
     <div class="mb-6">
         <h1 class="text-3xl font-extrabold text-white mb-2 leading-tight">{{ __('platforms.title') }}</h1>
@@ -68,7 +62,7 @@
                                 :href="$platform->affiliate_url"
                                 :network="$platform->slug"
                                 placement="platform_compare"
-                                class="inline-block rounded-lg bg-blue-600 px-4 py-2 text-xs font-bold text-white hover:bg-blue-500 transition"
+                                class="btn btn-primary btn-sm"
                             >{{ __('platforms.visit') }} {{ $platform->name }} ↗</x-affiliate-link>
                         @endif
                     </div>

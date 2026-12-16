@@ -1,30 +1,19 @@
 @extends('layouts.app')
 @section('content')
 
-<nav class="text-xs text-slate-500 mb-6" aria-label="Breadcrumb">
-    <ol class="flex items-center gap-1.5">
-        <li><a href="{{ route('crypto.index') }}" class="hover:text-white transition">Home</a></li>
-        <li aria-hidden="true">/</li>
-        <li><a href="{{ route('news.index') }}" class="hover:text-white transition">{{ __('news.title') }}</a></li>
-        <li aria-hidden="true">/</li>
-        <li class="text-slate-300">{{ __('news.today_title') }}</li>
-    </ol>
-</nav>
+<x-ui.breadcrumbs :trail="[__('news.title') => route('news.index')]" :current="__('news.today_title')" />
 
 <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
     <div>
         <div class="mb-2 flex items-center gap-2">
-            <span class="relative flex h-2 w-2">
-                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-            </span>
+            <span class="live-dot" aria-hidden="true"></span>
             <h1 class="text-3xl font-extrabold text-white">{{ __('news.today_title') }}</h1>
         </div>
         <p class="text-slate-400">{{ __('news.today_subtitle') }}</p>
     </div>
-    <a href="{{ route('news.archive') }}" class="rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-400 hover:border-slate-500 hover:text-white transition">
+    <x-ui.button :href="route('news.archive')" variant="secondary" size="sm">
         {{ __('news.archive_title') }} →
-    </a>
+    </x-ui.button>
 </div>
 
 @if($news->isEmpty())

@@ -4,13 +4,7 @@
 <div class="max-w-3xl mx-auto">
 
     {{-- Breadcrumb --}}
-    <nav class="text-xs text-slate-500 mb-6" aria-label="Breadcrumb">
-        <ol class="flex items-center gap-1.5">
-            <li><a href="{{ route('crypto.index') }}" class="hover:text-white transition">Home</a></li>
-            <li aria-hidden="true">/</li>
-            <li class="text-slate-300">Fear &amp; Greed Index</li>
-        </ol>
-    </nav>
+    <x-ui.breadcrumbs current="Fear & Greed Index" />
 
     <div class="mb-8 text-center">
         <h1 class="text-3xl font-extrabold text-white mb-2">Crypto Fear &amp; Greed Index</h1>
@@ -30,27 +24,27 @@
         <div class="relative inline-block w-56 h-28 overflow-hidden mb-4" aria-hidden="true">
             <svg viewBox="0 0 200 100" class="w-full h-full">
                 {{-- Background arc --}}
-                <path d="M 10,100 A 90,90 0 0,1 190,100" fill="none" stroke="#1e293b" stroke-width="18" stroke-linecap="round"/>
+                <path d="M 10,100 A 90,90 0 0,1 190,100" fill="none" stroke="var(--raised)" stroke-width="18" stroke-linecap="round"/>
                 {{-- Red zone (extreme fear) --}}
-                <path d="M 10,100 A 90,90 0 0,1 55,19" fill="none" stroke="#ef4444" stroke-width="18" stroke-linecap="round" opacity="0.7"/>
+                <path d="M 10,100 A 90,90 0 0,1 55,19" fill="none" stroke="var(--down)" stroke-width="18" stroke-linecap="round"/>
                 {{-- Orange zone (fear) --}}
-                <path d="M 55,19 A 90,90 0 0,1 100,10" fill="none" stroke="#f97316" stroke-width="18" stroke-linecap="round" opacity="0.7"/>
+                <path d="M 55,19 A 90,90 0 0,1 100,10" fill="none" stroke="var(--btc-fill)" stroke-width="18" stroke-linecap="round"/>
                 {{-- Yellow zone (neutral) --}}
-                <path d="M 100,10 A 90,90 0 0,1 145,19" fill="none" stroke="#eab308" stroke-width="18" stroke-linecap="round" opacity="0.7"/>
+                <path d="M 100,10 A 90,90 0 0,1 145,19" fill="none" stroke="var(--warn-fill)" stroke-width="18" stroke-linecap="round"/>
                 {{-- Green zone (greed) --}}
-                <path d="M 145,19 A 90,90 0 0,1 190,100" fill="none" stroke="#10b981" stroke-width="18" stroke-linecap="round" opacity="0.7"/>
+                <path d="M 145,19 A 90,90 0 0,1 190,100" fill="none" stroke="var(--up)" stroke-width="18" stroke-linecap="round"/>
                 {{-- Needle --}}
                 @if ($fng !== null)
                 <line x1="100" y1="100" x2="100" y2="20"
-                      stroke="white" stroke-width="2.5" stroke-linecap="round"
+                      stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"
                       class="fng-needle"
                       style="transform-origin: 100px 100px; transform: rotate({{ $deg }}deg)"/>
                 @endif
-                <circle cx="100" cy="100" r="5" fill="white"/>
+                <circle cx="100" cy="100" r="5" fill="var(--ink)"/>
             </svg>
         </div>
 
-        <p class="text-6xl font-black {{ $color }} tabular-nums mb-2">{{ $fng ?? '—' }}</p>
+        <p class="figure text-6xl font-extrabold {{ $color }} mb-2">{{ $fng ?? '—' }}</p>
         <p class="text-xl font-bold text-white mb-1">{{ $label }}</p>
         @php
             $updatedAt = $stats['fng_updated_at'] ?? null;
@@ -94,7 +88,7 @@
                     ['Google Trends', '10%', 'Bitcoin search trends and related queries'],
                 ] as [$factor, $weight, $desc])
                 <li class="flex items-start gap-3">
-                    <span class="mt-0.5 shrink-0 rounded bg-blue-500/10 border border-blue-500/20 px-1.5 py-0.5 text-[10px] font-bold text-blue-400">{{ $weight }}</span>
+                    <span class="mt-0.5 shrink-0 rounded bg-blue-500/10 border border-blue-500/20 px-1.5 py-0.5 text-2xs font-bold text-blue-400">{{ $weight }}</span>
                     <span><strong class="text-slate-300">{{ $factor }}</strong> — {!! $desc !!}</span>
                 </li>
                 @endforeach
@@ -118,7 +112,7 @@
                 <p class="text-slate-400 text-xs leading-relaxed">Markets may be <strong class="text-slate-300">due for a correction</strong>. FOMO is driving prices. A prudent moment to reassess risk exposure.</p>
             </div>
         </div>
-        <p class="text-[11px] text-slate-600 mt-4">⚠️ This is not financial advice. Always do your own research.</p>
+        <p class="text-xs text-slate-600 mt-4">⚠️ This is not financial advice. Always do your own research.</p>
     </div>
 
 </div>

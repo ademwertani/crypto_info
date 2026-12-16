@@ -21,23 +21,19 @@
         <p class="text-sm text-slate-400 mt-0.5">
             {{ str_replace([':first',':last',':total'], [$cryptos->firstItem(), $cryptos->lastItem(), number_format($cryptos->total())], __('market.showing')) }}
             &nbsp;·&nbsp;
-            <span x-show="$store.liveprices.binanceConnected" x-cloak class="inline-flex items-center gap-1 text-emerald-400">
-                <span class="relative flex h-1.5 w-1.5">
-                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                    <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500"></span>
-                </span>
+            <span x-show="$store.liveprices.binanceConnected" x-cloak class="inline-flex items-center gap-2 text-emerald-400">
+                <span class="live-dot" aria-hidden="true"></span>
                 {{ __('market.live_binance') }}
             </span>
             <span x-show="!$store.liveprices.binanceConnected && $store.liveprices.reverbConnected" x-cloak class="text-blue-400">{{ __('common.live') }}</span>
             <span x-show="!$store.liveprices.connected" x-cloak class="text-slate-500">{{ __('market.synced') }}</span>
         </p>
     </div>
-    <div class="flex items-center gap-2 flex-wrap shrink-0">
-        <a href="{{ route('market.gainers') }}"  class="rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-400 hover:text-emerald-400 hover:border-emerald-700/60 transition">📈 Gainers</a>
-        <a href="{{ route('market.losers') }}"   class="rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-400 hover:text-red-400 hover:border-red-900/60 transition">📉 Losers</a>
-        <a href="{{ route('market.trending') }}" class="rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-400 hover:text-blue-400 hover:border-blue-800/60 transition">🔥 Trending</a>
-        <a href="{{ route('crypto.compare', ['slugA'=>'bitcoin','slugB'=>'ethereum']) }}"
-           class="rounded-lg border border-blue-800/40 bg-blue-950/20 px-3 py-1.5 text-xs text-blue-400 hover:bg-blue-900/30 transition">⚖️ Compare</a>
+    <div class="flex flex-wrap items-center gap-2">
+        <a href="{{ route('market.gainers') }}" class="chip">📈 Gainers</a>
+        <a href="{{ route('market.losers') }}" class="chip">📉 Losers</a>
+        <a href="{{ route('market.trending') }}" class="chip">🔥 Trending</a>
+        <a href="{{ route('crypto.compare', ['slugA'=>'bitcoin','slugB'=>'ethereum']) }}" class="chip">⚖️ Compare</a>
     </div>
 </div>
 
@@ -62,7 +58,7 @@
 <div class="overflow-x-auto rounded-xl border border-slate-800/80 bg-slate-900/40">
     <table class="w-full text-sm" aria-label="Cryptocurrency prices">
         <thead>
-            <tr class="border-b border-slate-800 bg-slate-900/80 text-[11px] uppercase tracking-wider text-slate-500">
+            <tr class="border-b border-slate-800 bg-slate-900/80 text-2xs uppercase tracking-wider text-slate-500">
                 <th scope="col" class="px-2 py-3 w-8"><span class="sr-only">{{ __('watchlist.column_label') }}</span></th>
                 <th scope="col" class="px-4 py-3 text-right w-10">#</th>
                 <th scope="col" class="px-4 py-3 text-left min-w-[180px]">{{ __('table.name') }}</th>
@@ -96,7 +92,7 @@
                     <x-watchlist-star :crypto-id="$coin->id" :favorited="in_array($coin->id, $watchlistedIds)" />
                 </td>
 
-                <td class="px-4 py-3.5 text-right text-slate-500 font-mono text-xs">{{ $coin->market_cap_rank ?? '—' }}</td>
+                <td class="px-4 py-3.5 text-right text-ink-faint text-xs tabular-nums">{{ $coin->market_cap_rank ?? '—' }}</td>
 
                 <td class="px-4 py-3.5">
                     <a href="{{ route('crypto.show', $coin->slug) }}" class="flex items-center gap-3" onclick="event.stopPropagation()">
@@ -107,7 +103,7 @@
                         @endif
                         <div>
                             <p class="font-semibold text-white group-hover:text-blue-400 transition-colors leading-tight">{{ e($coin->name) }}</p>
-                            <p class="text-[11px] text-slate-500 uppercase font-medium">{{ e($coin->symbol) }}</p>
+                            <p class="text-xs text-slate-500 uppercase font-medium">{{ e($coin->symbol) }}</p>
                         </div>
                     </a>
                 </td>
@@ -124,7 +120,10 @@
 
                 {{-- 24h change — live via Binance --}}
                 <td class="px-4 py-3.5 text-right tabular-nums">
-                    <span :class="change24hColor" x-text="change24hLabel" class="font-medium"></span>
+                    <span :class="change24hColor" class="inline-flex items-center gap-1 font-medium">
+                        <span class="text-[0.6rem] leading-none" x-text="change24hArrow"></span>
+                        <span x-text="change24hLabel"></span>
+                    </span>
                 </td>
 
                 {{-- 7d change --}}
@@ -166,7 +165,7 @@
                     onclick="event.stopPropagation()"
                     onkeydown="event.stopPropagation()">
                     <a href="{{ route('crypto.compare', ['slugA' => $coin->slug, 'slugB' => 'bitcoin']) }}"
-                       class="rounded-md border border-slate-700/50 px-2 py-1 text-[10px] text-slate-500 hover:border-blue-600/50 hover:text-blue-400 transition"
+                       class="rounded-md border border-slate-700/50 px-2 py-1 text-2xs text-slate-500 hover:border-blue-600/50 hover:text-blue-400 transition"
                        title="Compare {{ $coin->name }} vs Bitcoin">
                         vs BTC
                     </a>
@@ -212,8 +211,7 @@
             return `${x.toFixed(1)},${y.toFixed(1)}`;
         });
 
-        const color = change >= 0 ? '#10b981' : '#ef4444';
-        const fillColor = change >= 0 ? 'rgba(16,185,129,0.08)' : 'rgba(239,68,68,0.08)';
+        const color = change >= 0 ? 'var(--up)' : 'var(--down)';
 
         // Filled area
         const first = pts[0].split(',');
@@ -224,7 +222,8 @@
             ...pts,
             `${W - PAD},${H - PAD}`
         ].join(' '));
-        polygon.setAttribute('fill', fillColor);
+        polygon.setAttribute('fill', color);
+        polygon.setAttribute('fill-opacity', '0.1');
         svg.appendChild(polygon);
 
         // Line
@@ -287,9 +286,11 @@ function priceRow(slug, initialPrice, initialChange24h) {
         get change24hColor() {
             return this.change24h >= 0 ? 'text-emerald-400' : 'text-red-400';
         },
+        get change24hArrow() {
+            return this.change24h >= 0 ? '▲' : '▼';
+        },
         get change24hLabel() {
-            const sign = this.change24h >= 0 ? '▲' : '▼';
-            return `${sign} ${Math.abs(this.change24h).toFixed(2)}%`;
+            return `${Math.abs(this.change24h).toFixed(2)}%`;
         },
     };
 }

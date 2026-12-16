@@ -25,9 +25,9 @@
         </div>
         <p class="font-semibold text-white">{{ __('watchlist.empty_title') }}</p>
         <p class="text-sm text-slate-500 max-w-sm">{{ __('watchlist.empty_subtitle') }}</p>
-        <a href="{{ route('market.gainers') }}" class="mt-2 rounded-lg bg-blue-600 px-5 py-2 text-sm font-bold text-white hover:bg-blue-500 transition">
+        <x-ui.button :href="route('market.gainers')" class="mt-2">
             {{ __('watchlist.empty_cta') }}
-        </a>
+        </x-ui.button>
     </div>
 
     {{-- List --}}
@@ -35,7 +35,7 @@
         <div class="overflow-x-auto rounded-xl border border-slate-800/80 bg-slate-900/40">
             <table class="w-full text-sm" aria-label="{{ __('watchlist.title') }}">
                 <thead>
-                    <tr class="border-b border-slate-800 bg-slate-900/80 text-[11px] uppercase tracking-wider text-slate-500">
+                    <tr class="border-b border-slate-800 bg-slate-900/80 text-2xs uppercase tracking-wider text-slate-500">
                         <th scope="col" class="px-2 py-3 w-8"><span class="sr-only">{{ __('watchlist.drag_hint') }}</span></th>
                         <th scope="col" class="px-2 py-3 w-8"><span class="sr-only">{{ __('watchlist.column_label') }}</span></th>
                         <th scope="col" class="px-4 py-3 text-left min-w-[160px]">{{ __('table.name') }}</th>
@@ -79,7 +79,7 @@
                                     @endif
                                     <div>
                                         <p class="font-semibold text-white group-hover:text-blue-400 transition-colors leading-tight">{{ e($coin->name) }}</p>
-                                        <p class="text-[11px] text-slate-500 uppercase font-medium">{{ e($coin->symbol) }}</p>
+                                        <p class="text-xs text-slate-500 uppercase font-medium">{{ e($coin->symbol) }}</p>
                                     </div>
                                 </a>
                             </td>
@@ -87,7 +87,10 @@
                             <td class="px-4 py-3.5 text-right font-semibold tabular-nums text-white" x-text="formattedPrice"></td>
 
                             <td class="px-4 py-3.5 text-right tabular-nums">
-                                <span :class="change24hColor" class="font-medium" x-text="change24hLabel"></span>
+                                <span :class="change24hColor" class="inline-flex items-center gap-1 font-medium">
+                                    <span class="text-[0.6rem] leading-none" x-text="change24hArrow"></span>
+                                    <span x-text="change24hLabel"></span>
+                                </span>
                             </td>
 
                             <td class="hidden sm:table-cell px-4 py-3.5 text-center">
@@ -132,12 +135,12 @@
             return `${x.toFixed(1)},${y.toFixed(1)}`;
         });
 
-        const color = change >= 0 ? '#10b981' : '#ef4444';
-        const fillColor = change >= 0 ? 'rgba(16,185,129,0.08)' : 'rgba(239,68,68,0.08)';
+        const color = change >= 0 ? 'var(--up)' : 'var(--down)';
 
         const polygon = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
         polygon.setAttribute('points', [`${PAD},${H - PAD}`, ...pts, `${W - PAD},${H - PAD}`].join(' '));
-        polygon.setAttribute('fill', fillColor);
+        polygon.setAttribute('fill', color);
+        polygon.setAttribute('fill-opacity', '0.1');
         svg.appendChild(polygon);
 
         const polyline = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
@@ -191,9 +194,11 @@ function watchlistRow(slug, initialPrice, initialChange24h) {
         get change24hColor() {
             return this.change24h >= 0 ? 'text-emerald-400' : 'text-red-400';
         },
+        get change24hArrow() {
+            return this.change24h >= 0 ? '▲' : '▼';
+        },
         get change24hLabel() {
-            const sign = this.change24h >= 0 ? '▲' : '▼';
-            return `${sign} ${Math.abs(this.change24h).toFixed(2)}%`;
+            return `${Math.abs(this.change24h).toFixed(2)}%`;
         },
     };
 }

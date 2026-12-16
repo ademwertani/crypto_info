@@ -20,9 +20,9 @@
         <p class="text-slate-400 text-sm">{{ __('subscribe.confirm_invalid_message') }}</p>
     @endif
 
-    <a href="{{ route('crypto.index') }}" class="inline-block mt-6 rounded-lg bg-blue-600 px-6 py-2.5 text-sm font-bold text-white hover:bg-blue-500 transition">
+    <x-ui.button :href="route('crypto.index')" class="mt-6">
         {{ __('subscribe.back_home') }}
-    </a>
+    </x-ui.button>
 </div>
 
 @endsection

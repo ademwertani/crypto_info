@@ -6,12 +6,12 @@
     <p class="text-slate-400 text-sm mb-6">{{ __('subscribe.preferences_subtitle') }}</p>
 
     @if (session('preferences_updated'))
-        <div class="mb-6 rounded-lg border border-emerald-500/30 bg-emerald-950/20 px-4 py-3 text-sm text-emerald-300" role="status">
+        <x-ui.alert tone="up" class="mb-6">
             {{ __('subscribe.preferences_updated') }}
-        </div>
+        </x-ui.alert>
     @endif
 
-    <div class="glass rounded-2xl p-6 space-y-5">
+    <div class="card space-y-5 p-6">
         <p class="text-sm text-slate-400">
             <span class="text-slate-500">{{ $subscriber->email }}</span>
         </p>
@@ -26,20 +26,15 @@
         <form method="POST" action="{{ route('subscribers.preferences.update', $subscriber->unsubscribe_token) }}" class="space-y-4">
             @csrf
 
-            <div>
-                <label for="pref-locale" class="block text-xs font-medium text-slate-400 mb-1.5">{{ __('subscribe.preferences_locale_label') }}</label>
-                <select id="pref-locale" name="locale"
-                        class="w-full rounded-lg border border-slate-700 bg-slate-800 px-4 py-2 text-sm text-slate-100 outline-none focus:border-blue-500">
+            <x-ui.field as="select" id="pref-locale" name="locale" :label="__('subscribe.preferences_locale_label')">
                     @foreach (\App\Models\Subscriber::LOCALES as $code)
                         <option value="{{ $code }}" @selected($subscriber->locale === $code)>{{ __('lang.'.$code) }}</option>
                     @endforeach
-                </select>
-            </div>
+            </x-ui.field>
 
-            <button type="submit"
-                    class="w-full rounded-lg bg-blue-600 px-6 py-2.5 text-sm font-bold text-white hover:bg-blue-500 transition">
+            <x-ui.button type="submit" class="w-full">
                 {{ __('subscribe.preferences_save_btn') }}
-            </button>
+            </x-ui.button>
         </form>
 
         <div class="border-t border-slate-800 pt-4">
@@ -47,19 +42,17 @@
                 <form method="POST" action="{{ route('subscribers.preferences.update', $subscriber->unsubscribe_token) }}">
                     @csrf
                     <input type="hidden" name="locale" value="{{ $subscriber->locale }}">
-                    <button type="submit" name="action" value="resubscribe"
-                            class="w-full rounded-lg border border-emerald-500/30 bg-emerald-950/20 px-6 py-2.5 text-sm font-bold text-emerald-300 hover:bg-emerald-950/40 transition">
+                    <x-ui.button type="submit" name="action" value="resubscribe" variant="secondary" class="w-full">
                         {{ __('subscribe.preferences_resubscribe_btn') }}
-                    </button>
+                    </x-ui.button>
                 </form>
             @else
                 <form method="POST" action="{{ route('subscribers.preferences.update', $subscriber->unsubscribe_token) }}">
                     @csrf
                     <input type="hidden" name="locale" value="{{ $subscriber->locale }}">
-                    <button type="submit" name="action" value="unsubscribe"
-                            class="w-full rounded-lg border border-red-500/30 bg-red-950/20 px-6 py-2.5 text-sm font-bold text-red-300 hover:bg-red-950/40 transition">
+                    <x-ui.button type="submit" name="action" value="unsubscribe" variant="danger-quiet" class="w-full">
                         {{ __('subscribe.preferences_unsubscribe_btn') }}
-                    </button>
+                    </x-ui.button>
                 </form>
             @endif
         </div>

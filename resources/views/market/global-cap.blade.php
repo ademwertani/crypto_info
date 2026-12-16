@@ -3,13 +3,7 @@
 
 <div class="max-w-5xl mx-auto">
 
-    <nav class="text-xs text-slate-500 mb-6" aria-label="Breadcrumb">
-        <ol class="flex items-center gap-1.5">
-            <li><a href="{{ route('crypto.index') }}" class="hover:text-white transition">Home</a></li>
-            <li aria-hidden="true">/</li>
-            <li class="text-slate-300">Global Crypto Market Cap</li>
-        </ol>
-    </nav>
+    <x-ui.breadcrumbs current="Global Crypto Market Cap" />
 
     @php
         $mcap    = !empty($stats['total_market_cap'])  ? $stats['total_market_cap']  : 0;
@@ -29,7 +23,7 @@
     {{-- Hero stats --}}
     <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <div class="glass stat-card rounded-2xl p-5 text-center">
-            <p class="text-[11px] uppercase tracking-wider text-slate-500 mb-2">Total Market Cap</p>
+            <p class="text-xs uppercase tracking-wider text-slate-500 mb-2">Total Market Cap</p>
             <p class="text-3xl font-black text-white tabular-nums">{{ $mcap ? '$'.number_format($mcap / 1e12, 2).'T' : '—' }}</p>
             @if($mcChg != 0)
                 <p class="text-xs {{ $mcChg >= 0 ? 'text-emerald-400' : 'text-red-400' }} mt-1.5 font-medium">
@@ -38,17 +32,17 @@
             @endif
         </div>
         <div class="glass stat-card rounded-2xl p-5 text-center">
-            <p class="text-[11px] uppercase tracking-wider text-slate-500 mb-2">24h Volume</p>
+            <p class="text-xs uppercase tracking-wider text-slate-500 mb-2">24h Volume</p>
             <p class="text-3xl font-black text-white tabular-nums">{{ $vol ? '$'.number_format($vol / 1e9, 1).'B' : '—' }}</p>
             <p class="text-xs text-slate-500 mt-1.5">Global trading volume</p>
         </div>
         <div class="glass stat-card rounded-2xl p-5 text-center">
-            <p class="text-[11px] uppercase tracking-wider text-slate-500 mb-2">Active Cryptos</p>
+            <p class="text-xs uppercase tracking-wider text-slate-500 mb-2">Active Cryptos</p>
             <p class="text-3xl font-black text-white tabular-nums">{{ $coins ? number_format($coins) : '250+' }}</p>
             <p class="text-xs text-slate-500 mt-1.5">Listed coins</p>
         </div>
         <div class="glass stat-card rounded-2xl p-5 text-center">
-            <p class="text-[11px] uppercase tracking-wider text-slate-500 mb-2">Exchanges</p>
+            <p class="text-xs uppercase tracking-wider text-slate-500 mb-2">Exchanges</p>
             <p class="text-3xl font-black text-white tabular-nums">{{ $markets ? number_format($markets) : '600+' }}</p>
             <p class="text-xs text-slate-500 mt-1.5">Active markets</p>
         </div>
@@ -88,7 +82,7 @@
         <div class="overflow-x-auto">
             <table class="w-full text-sm">
                 <thead>
-                    <tr class="text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-800/60">
+                    <tr class="text-2xs uppercase tracking-wider text-slate-500 border-b border-slate-800/60">
                         <th class="px-4 py-2.5 text-right w-8">#</th>
                         <th class="px-4 py-2.5 text-left">Coin</th>
                         <th class="px-4 py-2.5 text-right">Price</th>
@@ -101,7 +95,7 @@
                     @foreach($top20 as $coin)
                     @php $chg = (float)($coin->price_change_percentage_24h_in_currency ?? 0); @endphp
                     <tr class="hover:bg-slate-800/30 transition-colors">
-                        <td class="px-4 py-3 text-right text-slate-500 font-mono text-xs">{{ $coin->market_cap_rank }}</td>
+                        <td class="px-4 py-3 text-right text-ink-faint text-xs tabular-nums">{{ $coin->market_cap_rank }}</td>
                         <td class="px-4 py-3">
                             <a href="{{ route('crypto.show', $coin->slug) }}" class="flex items-center gap-2.5 group">
                                 @if($coin->image_url)

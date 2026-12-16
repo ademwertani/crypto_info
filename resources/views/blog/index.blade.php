@@ -1,13 +1,7 @@
 @extends('layouts.app')
 @section('content')
 
-<nav class="text-xs text-slate-500 mb-6" aria-label="Breadcrumb">
-    <ol class="flex items-center gap-1.5">
-        <li><a href="{{ route('crypto.index') }}" class="hover:text-white transition">Home</a></li>
-        <li aria-hidden="true">/</li>
-        <li class="text-slate-300">{{ __('blog.title') }}</li>
-    </ol>
-</nav>
+<x-ui.breadcrumbs :current="__('blog.title')" />
 
 <div class="mb-6">
     <h1 class="text-3xl font-extrabold text-white mb-2">{{ __('blog.title') }}</h1>
@@ -17,12 +11,12 @@
 {{-- Category filter --}}
 <div class="mb-6 flex flex-wrap gap-2">
     <a href="{{ route('blog.index') }}"
-       class="rounded-lg border px-3 py-1.5 text-xs font-medium transition {{ !$category ? 'border-blue-600 bg-blue-600/20 text-blue-400' : 'border-slate-700 text-slate-400 hover:border-slate-500 hover:text-white' }}">
+       class="chip" @if(!$category) aria-current="true" @endif>
         {{ __('blog.all_categories') }}
     </a>
     @foreach($categories as $cat)
         <a href="{{ route('blog.index', ['category' => $cat->slug]) }}"
-           class="rounded-lg border px-3 py-1.5 text-xs font-medium transition {{ $category && $category->id === $cat->id ? 'border-blue-600 bg-blue-600/20 text-blue-400' : 'border-slate-700 text-slate-400 hover:border-slate-500 hover:text-white' }}">
+           class="chip" @if($category && $category->id === $cat->id) aria-current="true" @endif>
             {{ $cat->name }}
         </a>
     @endforeach

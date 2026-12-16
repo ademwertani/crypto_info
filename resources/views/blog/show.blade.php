@@ -3,7 +3,7 @@
 
 {{-- Reading progress bar — sticks right below the header (h-16 = 4rem). --}}
 <div class="sticky top-16 z-40 h-0.5 w-full bg-slate-800/50" aria-hidden="true">
-    <div id="reading-progress-bar" class="h-full bg-gradient-to-r from-blue-500 to-emerald-500"
+    <div id="reading-progress-bar" class="h-full bg-gradient-to-r from-accent to-violet"
          x-data
          x-init="
             const update = () => {
@@ -22,15 +22,7 @@
 
 <div class="max-w-6xl mx-auto">
 
-    <nav class="text-xs text-slate-500 mb-6" aria-label="Breadcrumb">
-        <ol class="flex items-center gap-1.5">
-            <li><a href="{{ route('crypto.index') }}" class="hover:text-white transition">Home</a></li>
-            <li aria-hidden="true">/</li>
-            <li><a href="{{ route('blog.index') }}" class="hover:text-white transition">{{ __('blog.title') }}</a></li>
-            <li aria-hidden="true">/</li>
-            <li class="text-slate-300 truncate max-w-[16rem]">{{ $article->title }}</li>
-        </ol>
-    </nav>
+    <x-ui.breadcrumbs :trail="[__('blog.title') => route('blog.index')]" :current="$article->title" />
 
     <div class="lg:grid lg:grid-cols-[1fr_280px] lg:gap-8 items-start">
 
@@ -39,7 +31,7 @@
             <div class="mb-5">
                 @if($article->category)
                     <a href="{{ route('blog.index', ['category' => $article->category->slug]) }}"
-                       class="mb-3 inline-block rounded-md bg-blue-950/50 border border-blue-800/30 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-blue-400 hover:bg-blue-900/40 transition">
+                       class="badge tone-violet mb-3 hover:underline">
                         {{ $article->category->name }}
                     </a>
                 @endif
@@ -47,7 +39,7 @@
 
                 {{-- Author block --}}
                 <div class="flex items-center gap-2.5 mb-3">
-                    <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-500 to-blue-700 font-bold text-white text-xs">CI</div>
+                    <div class="brand-mark shrink-0">CI</div>
                     <div class="text-xs text-slate-500 leading-tight">
                         <p class="text-slate-300 font-medium">{{ $article->author_name }}</p>
                         <p>
@@ -164,7 +156,7 @@
             <div class="mt-8 grid gap-3 sm:grid-cols-2">
                 @if($previous)
                     <a href="{{ route('blog.show', $previous->slug) }}" class="glass rounded-xl p-4 hover:border-blue-700/50 transition">
-                        <p class="text-[10px] uppercase tracking-wider text-slate-500 mb-1">{{ __('blog.previous') }}</p>
+                        <p class="text-2xs uppercase tracking-wider text-slate-500 mb-1">{{ __('blog.previous') }}</p>
                         <p class="font-semibold text-white text-sm leading-snug line-clamp-2">{{ $previous->title }}</p>
                     </a>
                 @else
@@ -172,7 +164,7 @@
                 @endif
                 @if($next)
                     <a href="{{ route('blog.show', $next->slug) }}" class="glass rounded-xl p-4 hover:border-blue-700/50 transition text-right">
-                        <p class="text-[10px] uppercase tracking-wider text-slate-500 mb-1">{{ __('blog.next') }}</p>
+                        <p class="text-2xs uppercase tracking-wider text-slate-500 mb-1">{{ __('blog.next') }}</p>
                         <p class="font-semibold text-white text-sm leading-snug line-clamp-2">{{ $next->title }}</p>
                     </a>
                 @endif

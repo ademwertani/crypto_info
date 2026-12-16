@@ -1,0 +1,50 @@
+/* Alpine only removes x-cloak when it starts: without this rule, every
+   x-cloak element showed at full size first (measured CLS 0.72). */
+[x-cloak] { display: none !important; }
+
+@layer base {
+    html {
+        -webkit-text-size-adjust: 100%;
+        scroll-padding-top: 5rem;
+        scrollbar-color: var(--line-strong) transparent;
+        scrollbar-width: thin;
+    }
+
+    body {
+        background-color: var(--canvas);
+        color: var(--ink);
+        font-family: var(--sans);
+    }
+
+    h1, h2, h3 {
+        font-family: var(--display);
+        letter-spacing: -0.015em;
+        text-wrap: balance;
+    }
+
+    /* Arabic letters are joined: spacing them breaks the words. */
+    html[dir='rtl'] :is(h1, h2, h3, .label) { letter-spacing: 0; }
+
+    ::selection { background: color-mix(in oklab, var(--accent-strong) 45%, transparent); }
+
+    :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+    }
+
+    input[type='checkbox'],
+    input[type='radio'] {
+        accent-color: var(--accent-strong);
+        inline-size: 1rem;
+        block-size: 1rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

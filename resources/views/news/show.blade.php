@@ -3,7 +3,7 @@
 
 {{-- Reading progress bar — sticks right below the header (h-16 = 4rem). --}}
 <div class="sticky top-16 z-40 h-0.5 w-full bg-slate-800/50" aria-hidden="true">
-    <div id="reading-progress-bar" class="h-full bg-gradient-to-r from-blue-500 to-emerald-500"
+    <div id="reading-progress-bar" class="h-full bg-gradient-to-r from-accent to-violet"
          x-data
          x-init="
             const update = () => {
@@ -22,15 +22,7 @@
 
 <div class="max-w-6xl mx-auto">
 
-    <nav class="text-xs text-slate-500 mb-6" aria-label="Breadcrumb">
-        <ol class="flex items-center gap-1.5">
-            <li><a href="{{ route('crypto.index') }}" class="hover:text-white transition">Home</a></li>
-            <li aria-hidden="true">/</li>
-            <li><a href="{{ route('news.index') }}" class="hover:text-white transition">{{ __('news.title') }}</a></li>
-            <li aria-hidden="true">/</li>
-            <li class="text-slate-300 truncate max-w-[16rem]">{{ $news->title }}</li>
-        </ol>
-    </nav>
+    <x-ui.breadcrumbs :trail="[__('news.title') => route('news.index')]" :current="$news->title" />
 
     <div class="lg:grid lg:grid-cols-[1fr_280px] lg:gap-8 items-start">
 
@@ -38,17 +30,9 @@
 
             <div class="mb-5">
                 <div class="mb-3 flex flex-wrap items-center gap-2">
-                    <span class="inline-block rounded-md bg-blue-950/50 border border-blue-800/30 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-blue-400">
-                        {{ $news->categoryLabel() }}
-                    </span>
+                    <x-ui.badge tone="violet">{{ $news->categoryLabel() }}</x-ui.badge>
                     @if($news->isBreaking())
-                        <span class="inline-flex items-center gap-1 rounded-md bg-red-500/15 border border-red-500/30 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-red-400">
-                            <span class="relative flex h-1.5 w-1.5">
-                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-current opacity-60"></span>
-                                <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-current"></span>
-                            </span>
-                            {{ __('news.breaking') }}
-                        </span>
+                        <x-ui.badge tone="down" live>{{ __('news.breaking') }}</x-ui.badge>
                     @endif
                 </div>
 
@@ -168,7 +152,7 @@
             <div class="mt-8 grid gap-3 sm:grid-cols-2">
                 @if($previous)
                     <a href="{{ route('news.show', $previous->slug) }}" class="glass rounded-xl p-4 hover:border-blue-700/50 transition">
-                        <p class="text-[10px] uppercase tracking-wider text-slate-500 mb-1">{{ __('news.previous') }}</p>
+                        <p class="text-2xs uppercase tracking-wider text-slate-500 mb-1">{{ __('news.previous') }}</p>
                         <p class="font-semibold text-white text-sm leading-snug line-clamp-2">{{ $previous->title }}</p>
                     </a>
                 @else
@@ -176,7 +160,7 @@
                 @endif
                 @if($next)
                     <a href="{{ route('news.show', $next->slug) }}" class="glass rounded-xl p-4 hover:border-blue-700/50 transition text-right">
-                        <p class="text-[10px] uppercase tracking-wider text-slate-500 mb-1">{{ __('news.next') }}</p>
+                        <p class="text-2xs uppercase tracking-wider text-slate-500 mb-1">{{ __('news.next') }}</p>
                         <p class="font-semibold text-white text-sm leading-snug line-clamp-2">{{ $next->title }}</p>
                     </a>
                 @endif

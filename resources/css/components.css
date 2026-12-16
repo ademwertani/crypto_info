@@ -1,0 +1,430 @@
+/* Classes behind resources/views/components/ui/*. Use the Blade components
+   in the views; the classes are for the few places that need only the look
+   (a link made by another component, markup written by JavaScript). */
+@layer components {
+
+    /* ── Type ──────────────────────────────────────────────────────────── */
+    .label {
+        color: var(--ink-faint);
+        font-size: 0.6875rem;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        line-height: 1rem;
+        text-transform: uppercase;
+    }
+
+    /* Prices and scores: digits of equal width, so live prices don't jump. */
+    .figure {
+        font-family: var(--display);
+        font-variant-numeric: tabular-nums;
+        letter-spacing: -0.02em;
+    }
+
+    /* The CI logo keeps its own blue in both themes. */
+    .brand-mark {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        inline-size: 2.25rem;
+        block-size: 2.25rem;
+        border-radius: var(--radius-xl);
+        background: linear-gradient(to bottom right, #2b7fff, #1447e6);
+        box-shadow: 0 6px 16px -6px rgb(43 127 255 / 0.55);
+        color: #fff;
+        font-size: 0.875rem;
+        font-weight: 700;
+    }
+
+    .text-link { color: var(--accent); }
+    .text-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+    /* ── Cards ─────────────────────────────────────────────────────────── */
+    .card,
+    .glass {
+        background-color: var(--surface);
+        border: 1px solid var(--line);
+        box-shadow: var(--card-shadow);
+    }
+    .card { border-radius: var(--radius-2xl); }
+
+    a.card,
+    a.glass,
+    a.stat-card { transition: border-color 0.15s ease, background-color 0.15s ease; }
+    a.card:hover,
+    a.glass:hover {
+        background-color: color-mix(in oklab, var(--raised) 45%, var(--surface));
+        border-color: color-mix(in oklab, var(--accent) 45%, var(--line));
+    }
+
+    /* The rim of the globe, seen from space: the one decorative line of the
+       site. On the header, the hero and at most one card per page. */
+    .horizon { position: relative; }
+    .horizon::after {
+        content: '';
+        position: absolute;
+        inset-inline: 0;
+        inset-block-end: -1px;
+        block-size: 1px;
+        background: linear-gradient(90deg, transparent, var(--accent) 35%, var(--violet) 65%, transparent);
+        opacity: 0.55;
+        pointer-events: none;
+    }
+    .horizon-top::after { inset-block: -1px auto; }
+
+    /* ── Buttons ───────────────────────────────────────────────────────── */
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        min-block-size: 2.625rem;
+        padding: 0.5rem 1.125rem;
+        border: 1px solid transparent;
+        border-radius: var(--radius-lg);
+        font-size: 0.875rem;
+        font-weight: 600;
+        line-height: 1.25rem;
+        text-align: center;
+        cursor: pointer;
+        transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-sm { min-block-size: 2.125rem; padding: 0.3125rem 0.75rem; font-size: 0.75rem; line-height: 1rem; }
+    .btn-lg { min-block-size: 3rem; padding: 0.75rem 1.5rem; }
+
+    .btn-primary {
+        background-color: var(--accent-strong);
+        box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 1px 2px rgb(2 5 16 / 0.3);
+        color: var(--on-accent);
+    }
+    .btn-primary:hover:not(:disabled) { background-color: var(--accent-hover); }
+
+    .btn-secondary { border-color: var(--line-strong); color: var(--ink-soft); }
+    .btn-secondary:hover:not(:disabled) { background-color: var(--raised); border-color: var(--ink-faint); color: var(--ink); }
+
+    .btn-ghost { color: var(--ink-muted); }
+    .btn-ghost:hover:not(:disabled) { background-color: var(--raised); color: var(--ink); }
+
+    .btn-danger { background-color: var(--down-strong); color: var(--on-accent); }
+    .btn-danger:hover:not(:disabled) { background-color: color-mix(in oklab, var(--down-strong) 88%, black); }
+
+    .btn-danger-quiet { border-color: color-mix(in oklab, var(--down) 45%, transparent); color: var(--down); }
+    .btn-danger-quiet:hover:not(:disabled) { background-color: color-mix(in oklab, var(--down) 12%, transparent); }
+
+    /* Square button holding one icon. */
+    .btn-icon { min-block-size: 2.25rem; inline-size: 2.25rem; padding: 0; flex-shrink: 0; }
+
+    /* ── Filters ───────────────────────────────────────────────────────── */
+    .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        min-block-size: 2.125rem;
+        padding: 0.3125rem 0.75rem;
+        border: 1px solid var(--line-strong);
+        border-radius: var(--radius-lg);
+        color: var(--ink-muted);
+        font-size: 0.75rem;
+        font-weight: 500;
+        line-height: 1rem;
+        transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .chip:hover { border-color: var(--ink-faint); color: var(--ink); }
+    .chip[aria-current] {
+        background-color: color-mix(in oklab, var(--accent) 14%, transparent);
+        border-color: color-mix(in oklab, var(--accent) 60%, transparent);
+        color: var(--accent);
+    }
+
+    /* ── Badges and messages: one colour, three strengths ──────────────── */
+    .tone-neutral { --tone: var(--ink-muted); }
+    .tone-accent  { --tone: var(--accent); }
+    .tone-violet  { --tone: var(--violet); }
+    .tone-up      { --tone: var(--up); }
+    .tone-down    { --tone: var(--down); }
+    .tone-warn    { --tone: var(--warn); }
+
+    .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        inline-size: fit-content;
+        padding: 0.125rem 0.5rem;
+        border: 1px solid color-mix(in oklab, var(--tone) 30%, transparent);
+        border-radius: 0.375rem;
+        background-color: color-mix(in oklab, var(--tone) 11%, transparent);
+        color: var(--tone);
+        font-size: 0.6875rem;
+        font-weight: 600;
+        line-height: 1rem;
+    }
+
+    .alert {
+        padding: 0.75rem 1rem;
+        border: 1px solid color-mix(in oklab, var(--tone) 32%, transparent);
+        border-inline-start-width: 3px;
+        border-inline-start-color: var(--tone);
+        border-radius: var(--radius-lg);
+        background-color: color-mix(in oklab, var(--tone) 7%, var(--surface));
+        color: var(--ink-soft);
+        font-size: 0.875rem;
+        line-height: 1.375rem;
+    }
+    .alert strong { color: var(--tone); }
+
+    /* ── Form fields ───────────────────────────────────────────────────── */
+    .field-label {
+        display: block;
+        margin-block-end: 0.375rem;
+        color: var(--ink-muted);
+        font-size: 0.8125rem;
+        font-weight: 500;
+        line-height: 1.125rem;
+    }
+
+    .field {
+        inline-size: 100%;
+        min-block-size: 2.625rem;
+        padding: 0.5rem 0.875rem;
+        border: 1px solid var(--field-line);
+        border-radius: var(--radius-lg);
+        background-color: var(--canvas);
+        color: var(--ink);
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .field::placeholder { color: var(--ink-faint); opacity: 1; }
+    .field:hover { border-color: var(--ink-faint); }
+    .field:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 24%, transparent);
+        outline: none;
+    }
+    .field:disabled { opacity: 0.6; cursor: not-allowed; }
+    .field[aria-invalid='true'] { border-color: var(--down); }
+    .field-violet:focus {
+        border-color: var(--violet);
+        box-shadow: 0 0 0 3px color-mix(in oklab, var(--violet) 24%, transparent);
+    }
+
+    /* iOS zooms into a field whose text is smaller than 16px. */
+    @media (pointer: coarse) {
+        .field { font-size: 1rem; }
+    }
+
+    .field-error { margin-block-start: 0.375rem; color: var(--down); font-size: 0.8125rem; line-height: 1.125rem; }
+    .field-hint  { margin-block-start: 0.375rem; color: var(--ink-faint); font-size: 0.75rem; line-height: 1.125rem; }
+
+    /* ── Navigation ────────────────────────────────────────────────────── */
+    .nav-tab {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        block-size: 2.75rem;
+        color: var(--ink-muted);
+        font-size: 0.875rem;
+        font-weight: 500;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: color 0.15s ease;
+    }
+    .nav-tab:hover,
+    .nav-tab[aria-current] { color: var(--ink); }
+    .nav-tab[aria-current]::after {
+        content: '';
+        position: absolute;
+        inset-inline: 0;
+        inset-block-end: 0;
+        block-size: 2px;
+        border-radius: 2px 2px 0 0;
+        background: linear-gradient(90deg, var(--accent), var(--violet));
+    }
+
+    .menu-item {
+        display: flex;
+        align-items: center;
+        gap: 0.625rem;
+        inline-size: 100%;
+        min-block-size: 2.5rem;
+        padding: 0.5rem 0.75rem;
+        border-radius: var(--radius-lg);
+        color: var(--ink-soft);
+        font-size: 0.875rem;
+        line-height: 1.25rem;
+        text-align: start;
+        cursor: pointer;
+        transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .menu-item:hover { background-color: var(--raised); color: var(--ink); }
+    .menu-item[aria-current] {
+        background-color: color-mix(in oklab, var(--accent) 12%, transparent);
+        color: var(--accent);
+        font-weight: 600;
+    }
+
+    .popover {
+        border: 1px solid var(--line-strong);
+        border-radius: var(--radius-xl);
+        background-color: var(--surface);
+        box-shadow: var(--float-shadow);
+    }
+
+    /* ── Live dot ──────────────────────────────────────────────────────── */
+    .live-dot {
+        display: inline-block;
+        flex-shrink: 0;
+        inline-size: 0.4375rem;
+        block-size: 0.4375rem;
+        border-radius: 50%;
+        background-color: var(--tone, var(--up));
+        animation: live-dot 2.4s ease-out infinite;
+    }
+
+    /* ── Hero stage: text on one side, the globe on the other ──────────── */
+    .stage {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        border-radius: 1.25rem;
+        background-color: var(--surface);
+        box-shadow: var(--card-shadow);
+    }
+
+    .stage-body { position: relative; overflow: hidden; padding: 2rem 1.25rem 7.5rem; }
+    @media (width >= 40rem) { .stage-body { padding-inline: 2rem; } }
+    @media (width >= 64rem) { .stage-body { padding: 3.5rem 2.5rem; } }
+
+    /* Always the same size: the picture, or the 3D scene that replaces it,
+       can arrive late without moving the page. On a phone the globe rises
+       under the text, in the space the body keeps for it. */
+    .stage-visual {
+        position: absolute;
+        z-index: -1;
+        inset-block-end: -24rem;
+        inset-inline-start: 50%;
+        inline-size: 30rem;
+        margin-inline-start: -15rem;
+        aspect-ratio: 1;
+        pointer-events: none;
+    }
+    @media (width >= 64rem) {
+        .stage-visual {
+            inset-block-end: -11rem;
+            inset-inline: auto -5rem;
+            inline-size: 31rem;
+            margin-inline-start: 0;
+        }
+    }
+    @media (width >= 80rem) {
+        .stage-visual { inset-block-end: -12rem; inset-inline-end: -2rem; inline-size: 35rem; }
+    }
+    .stage-visual > canvas { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; }
+
+    .stage-globe,
+    .stage-globe::after { position: absolute; inset: 0; border-radius: 50%; }
+    .stage-globe {
+        background: radial-gradient(circle at 32% 26%,
+            color-mix(in oklab, var(--accent) 26%, var(--surface)),
+            color-mix(in oklab, var(--violet) 10%, var(--canvas)) 62%,
+            var(--canvas));
+        box-shadow:
+            inset 1.5px 1.5px 0 -0.5px color-mix(in oklab, var(--accent) 75%, transparent),
+            inset 22px 22px 60px -30px color-mix(in oklab, var(--accent) 60%, transparent),
+            -18px -18px 90px -30px color-mix(in oklab, var(--accent) calc(var(--glow) * 300%), transparent);
+    }
+    .stage-globe::after {
+        content: '';
+        background: linear-gradient(135deg, var(--accent) 10%, var(--violet) 75%);
+        mask: url('/images/globe-dots.svg') center / 100% 100% no-repeat;
+    }
+
+    .stage-figures {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1px;
+        border-block-start: 1px solid var(--line);
+        background-color: var(--line);
+    }
+    @media (width >= 48rem) {
+        .stage-figures { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    .stage-tile { padding: 1rem 1.25rem; background-color: var(--surface); }
+    @media (width >= 64rem) { .stage-tile { padding: 1.25rem 2.5rem; } }
+    a.stage-tile { transition: background-color 0.15s ease; }
+    a.stage-tile:hover { background-color: var(--raised); }
+
+    /* Articles without a picture get a piece of the same globe. */
+    .card-placeholder {
+        block-size: 100%;
+        background: linear-gradient(135deg, var(--accent), var(--violet));
+        opacity: 0.45;
+        mask: url('/images/globe-dots.svg') 30% 22% / 46rem no-repeat;
+        transition: opacity 0.2s ease;
+    }
+    .group:hover > * > .card-placeholder { opacity: 0.8; }
+
+    /* ── Loading ───────────────────────────────────────────────────────── */
+    .skeleton {
+        border-radius: 0.25rem;
+        background: linear-gradient(90deg, var(--raised) 25%, var(--hover) 50%, var(--raised) 75%) 0 0 / 200% 100%;
+        animation: shimmer 1.5s infinite;
+    }
+}
+
+/* ── Live prices ───────────────────────────────────────────────────────── */
+.flash-up   { animation: flash-up 1.2s ease-out; }
+.flash-down { animation: flash-down 1.2s ease-out; }
+
+.coin-row:hover td:first-child { box-shadow: inset 2px 0 0 var(--accent); }
+html[dir='rtl'] .coin-row:hover td:first-child { box-shadow: inset -2px 0 0 var(--accent); }
+
+/* Hidden texts for screen readers are positioned: without this, those inside
+   a wide table stretch the page instead of the table's own scroll area. */
+.overflow-x-auto { position: relative; }
+
+/* ── Small helpers ─────────────────────────────────────────────────────── */
+.animate-fade-in         { animation: fade-in-up 0.4s ease-out both; }
+.animate-fade-in-delay-1 { animation: fade-in-up 0.4s 0.06s ease-out both; }
+.animate-fade-in-delay-2 { animation: fade-in-up 0.4s 0.12s ease-out both; }
+.animate-fade-in-delay-3 { animation: fade-in-up 0.4s 0.18s ease-out both; }
+
+.chooser-dropdown {
+    max-height: 240px;
+    overflow-y: auto;
+}
+
+.scrollbar-none { scrollbar-width: none; }
+.scrollbar-none::-webkit-scrollbar { display: none; }
+
+html[dir='rtl'] .rtl-flip { transform: scaleX(-1); }
+
+.fng-needle {
+    transform-origin: 50% 100%;
+    transition: transform 1.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+#reading-progress-bar {
+    transform-origin: 0 50%;
+    transform: scaleX(var(--progress, 0));
+    transition: transform 0.1s linear;
+}
+
+/* Skips layout and paint until the block nears the screen. The reserved
+   height keeps the page from moving. */
+.cv-auto {
+    content-visibility: auto;
+    contain-intrinsic-size: 0 220px;
+}
+
+@keyframes flash-up   { from { background-color: color-mix(in oklab, var(--up) 16%, transparent); } }
+@keyframes flash-down { from { background-color: color-mix(in oklab, var(--down) 16%, transparent); } }
+@keyframes shimmer    { from { background-position: -200% 0; } to { background-position: 200% 0; } }
+@keyframes fade-in-up { from { opacity: 0; transform: translateY(10px); } }
+@keyframes live-dot {
+    0%        { box-shadow: 0 0 0 0 color-mix(in oklab, var(--tone, var(--up)) 55%, transparent); }
+    70%, 100% { box-shadow: 0 0 0 6px transparent; }
+}

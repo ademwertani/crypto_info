@@ -70,21 +70,19 @@
         <input type="email" id="newsletter-email-{{ $placement }}" name="email" x-model="email" required
                placeholder="{{ __('newsletter.placeholder') }}"
                :disabled="state === 'loading' || state === 'success'"
-               class="flex-1 rounded-lg border border-slate-700 bg-slate-800 px-4 py-2.5 text-sm text-slate-100 placeholder-slate-500 outline-none focus:border-blue-500 disabled:opacity-60">
+               class="field sm:flex-1">
 
-        <button type="submit"
-                :disabled="state === 'loading' || state === 'success'"
-                class="shrink-0 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-blue-500 transition disabled:opacity-60 disabled:cursor-not-allowed">
+        <x-ui.button type="submit" x-bind:disabled="state === 'loading' || state === 'success'" class="shrink-0">
             <span x-show="state !== 'loading'">{{ __('newsletter.btn') }}</span>
             <span x-show="state === 'loading'" x-cloak>{{ __('newsletter.sending') }}</span>
-        </button>
+        </x-ui.button>
     </form>
 
-    <p x-show="state === 'success'" x-cloak x-text="message" class="mt-2 text-xs text-emerald-400" role="status"></p>
-    <p x-show="state === 'error'" x-cloak x-text="message" class="mt-2 text-xs text-red-400" role="alert"></p>
-    <p x-show="state !== 'success' && state !== 'error'" class="mt-2 text-[11px] text-slate-500 leading-relaxed">
+    <p x-show="state === 'success'" x-cloak x-text="message" class="mt-2 text-sm text-up" role="status"></p>
+    <p x-show="state === 'error'" x-cloak x-text="message" class="mt-2 text-sm text-down" role="alert"></p>
+    <p x-show="state !== 'success' && state !== 'error'" class="mt-2 text-xs leading-relaxed text-ink-faint">
         {{ __('newsletter.note') }}
         {{ __('newsletter.gdpr_notice') }}
-        <a href="{{ route('pages.privacy') }}" class="text-blue-400 hover:underline">{{ __('newsletter.gdpr_privacy_link') }}</a>.
+        <a href="{{ route('pages.privacy') }}" class="text-link">{{ __('newsletter.gdpr_privacy_link') }}</a>.
     </p>
 </div>

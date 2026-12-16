@@ -1,0 +1,215 @@
+/* ── Design tokens ─────────────────────────────────────────────────────────
+   Every colour of the site is decided here, once per theme. The rest of the
+   CSS and the views only use the names. tests/Unit/DesignTokensTest.php
+   checks that both themes define the same names and stay readable (WCAG AA).
+
+   Blue is for actions and links, violet for editorial content, AI text and
+   the second coin of a comparison. Green and red only ever mean "price up"
+   and "price down" (or success and error), never decoration. */
+:root {
+    color-scheme: dark;
+
+    --sans:    'Inter', 'Inter Fallback', ui-sans-serif, system-ui, sans-serif;
+    --display: 'Mona Sans', 'Mona Sans Fallback', var(--sans);
+
+    --canvas:        #090d1a;
+    --surface:       #111729;
+    --raised:        #1a2238;
+    --hover:         #232c47;
+    --line:          #222b45;
+    --line-strong:   #36415f;
+    --field-line:    #5d6a90;
+
+    --ink:           #f2f5fc;
+    --ink-soft:      #cbd4e8;
+    --ink-muted:     #a3afcb;
+    --ink-faint:     #8a96b5;
+
+    --accent:        #7ba2ff;
+    --accent-strong: #3a63e8;
+    --accent-hover:  #2f55d4;
+    --violet:        #b09bff;
+    --violet-strong: #7a5af0;
+    --on-accent:     #ffffff;
+
+    --up:            #35d39a;
+    --down:          #ff7b8e;
+    --down-strong:   #cf2f4c;
+    --warn:          #f4bd50;
+    --btc:           #f9a34b;
+    --warn-fill:     #f4bd50; /* bars and gauges: can be brighter than text */
+    --btc-fill:      #f9a34b;
+
+    /* A lit upper edge, as on the rim of a globe. */
+    --edge:          inset 0 1px 0 rgb(255 255 255 / 0.045);
+    --card-shadow:   var(--edge), 0 1px 2px rgb(2 5 16 / 0.4);
+    --float-shadow:  var(--edge), 0 18px 48px -12px rgb(2 5 16 / 0.75);
+    --glow:          0.16;
+}
+
+html.light {
+    color-scheme: light;
+
+    --canvas:        #f4f6fc;
+    --surface:       #ffffff;
+    --raised:        #ebeff8;
+    --hover:         #e0e6f3;
+    --line:          #dce2ef;
+    --line-strong:   #b7c1d8;
+    --field-line:    #8390ad;
+
+    --ink:           #0d1430;
+    --ink-soft:      #2e3858;
+    --ink-muted:     #465172;
+    --ink-faint:     #56617f;
+
+    --accent:        #2350ce;
+    --accent-strong: #2b57dc;
+    --accent-hover:  #1f47bd;
+    --violet:        #6238c9;
+    --violet-strong: #6a43da;
+    --on-accent:     #ffffff;
+
+    --up:            #06694a;
+    --down:          #b71f3a;
+    --down-strong:   #b71f3a;
+    --warn:          #7e5000;
+    --btc:           #954a00;
+    --warn-fill:     #b98900;
+    --btc-fill:      #d97300;
+
+    --edge:          inset 0 1px 0 rgb(255 255 255 / 0.9);
+    --card-shadow:   0 1px 2px rgb(13 20 48 / 0.05), 0 4px 16px -8px rgb(13 20 48 / 0.1);
+    --float-shadow:  0 18px 48px -16px rgb(13 20 48 / 0.28);
+    --glow:          0.1;
+}
+
+/* Inter and Mona Sans have no Arabic letters. */
+html[dir='rtl'] {
+    --sans:    'Cairo', 'Cairo Fallback', 'Segoe UI', sans-serif;
+    --display: var(--sans);
+}
+
+/* ── Names for Tailwind: bg-surface, text-ink-muted, border-line… ───────── */
+@theme inline {
+    --font-sans:    var(--sans);
+    --font-display: var(--display);
+
+    --text-2xs: 0.6875rem;
+    --text-2xs--line-height: 1rem;
+
+    --radius-lg:  0.5rem;
+    --radius-xl:  0.75rem;
+    --radius-2xl: 0.875rem;
+
+    --shadow-card:  var(--card-shadow);
+    --shadow-float: var(--float-shadow);
+
+    --color-canvas:        var(--canvas);
+    --color-surface:       var(--surface);
+    --color-raised:        var(--raised);
+    --color-hover:         var(--hover);
+    --color-line:          var(--line);
+    --color-line-strong:   var(--line-strong);
+    --color-field-line:    var(--field-line);
+    --color-ink:           var(--ink);
+    --color-ink-soft:      var(--ink-soft);
+    --color-ink-muted:     var(--ink-muted);
+    --color-ink-faint:     var(--ink-faint);
+    --color-accent:        var(--accent);
+    --color-accent-strong: var(--accent-strong);
+    --color-accent-hover:  var(--accent-hover);
+    --color-violet:        var(--violet);
+    --color-violet-strong: var(--violet-strong);
+    --color-on-accent:     var(--on-accent);
+    --color-up:            var(--up);
+    --color-down:          var(--down);
+    --color-down-strong:   var(--down-strong);
+    --color-warn:          var(--warn);
+    --color-btc:           var(--btc);
+    --background-color-btc: var(--btc-fill);
+}
+
+/* ── Bridge for the pages that are not redesigned yet ──────────────────────
+   Pages and PHP classes (Cryptocurrency, GlobalMarketService) still use
+   Tailwind's slate, blue, emerald… names. They get the tokens above, so both
+   themes work everywhere without an override per class. New code uses the
+   names above; delete a line here once nothing uses it any more. */
+@theme inline {
+    --background-color-slate-950: var(--canvas);
+    --background-color-slate-900: var(--surface);
+    --background-color-slate-800: var(--raised);
+    --background-color-slate-700: var(--hover);
+    --background-color-slate-600: var(--line-strong);
+
+    --border-color-slate-800: var(--line);
+    --border-color-slate-700: var(--line-strong);
+    --border-color-slate-600: var(--ink-faint);
+    --border-color-slate-500: var(--ink-faint);
+    --divide-color-slate-800: var(--line);
+
+    --text-color-white:     var(--ink);
+    --text-color-slate-100: var(--ink);
+    --text-color-slate-200: var(--ink-soft);
+    --text-color-slate-300: var(--ink-soft);
+    --text-color-slate-400: var(--ink-muted);
+    --text-color-slate-500: var(--ink-faint);
+    --text-color-slate-600: var(--ink-faint);
+    --text-color-slate-700: var(--ink-faint);
+    --placeholder-color-slate-400: var(--ink-faint);
+    --placeholder-color-slate-500: var(--ink-faint);
+
+    --text-color-blue-300:    var(--accent);
+    --text-color-blue-400:    var(--accent);
+    --text-color-blue-500:    var(--accent);
+    --text-color-purple-300:  var(--violet);
+    --text-color-purple-400:  var(--violet);
+    --text-color-emerald-300: var(--up);
+    --text-color-emerald-400: var(--up);
+    --text-color-emerald-500: var(--up);
+    --text-color-red-300:     var(--down);
+    --text-color-red-400:     var(--down);
+    --text-color-red-500:     var(--down);
+    --text-color-amber-200:   var(--warn);
+    --text-color-amber-300:   var(--warn);
+    --text-color-amber-400:   var(--warn);
+    --text-color-yellow-400:  var(--warn);
+    --text-color-orange-400:  var(--btc);
+
+    --color-blue-500:    var(--accent);
+    --color-blue-600:    var(--accent-strong);
+    --color-blue-700:    var(--accent);
+    --color-blue-800:    var(--accent);
+    --color-blue-900:    var(--accent);
+    --color-purple-500:  var(--violet);
+    --color-purple-600:  var(--violet);
+    --color-purple-700:  var(--violet);
+    --color-purple-800:  var(--violet);
+    --color-emerald-400: var(--up);
+    --color-emerald-500: var(--up);
+    --color-emerald-700: var(--up);
+    --color-emerald-800: var(--up);
+    --color-red-500:     var(--down);
+    --color-red-600:     var(--down-strong);
+    --color-red-800:     var(--down);
+    --color-red-900:     var(--down);
+    --color-amber-500:   var(--warn-fill);
+    --color-yellow-500:  var(--warn-fill);
+    --color-yellow-800:  var(--warn);
+    --color-orange-400:  var(--btc-fill);
+    --color-orange-500:  var(--btc-fill);
+    --color-orange-800:  var(--btc);
+
+    /* Used as 20–60% tints behind coloured text: kept faint in both themes. */
+    --background-color-blue-900:    color-mix(in oklab, var(--accent) 28%, var(--surface));
+    --background-color-blue-950:    color-mix(in oklab, var(--accent) 18%, var(--surface));
+    --background-color-purple-950:  color-mix(in oklab, var(--violet) 20%, var(--surface));
+    --background-color-emerald-900: color-mix(in oklab, var(--up) 24%, var(--surface));
+    --background-color-emerald-950: color-mix(in oklab, var(--up) 20%, var(--surface));
+    --background-color-red-900:     color-mix(in oklab, var(--down) 24%, var(--surface));
+    --background-color-red-950:     color-mix(in oklab, var(--down) 20%, var(--surface));
+    --background-color-amber-950:   color-mix(in oklab, var(--warn) 20%, var(--surface));
+    --background-color-yellow-900:  color-mix(in oklab, var(--warn) 24%, var(--surface));
+    --background-color-yellow-950:  color-mix(in oklab, var(--warn) 20%, var(--surface));
+    --background-color-orange-900:  color-mix(in oklab, var(--btc) 24%, var(--surface));
+}

@@ -20,9 +20,9 @@
                     <input type="text" x-model="searchA" @focus="openA = true" @click.outside="openA = false"
                            @keydown.escape="openA = false"
                            placeholder="{{ __('compare.search_placeholder') }}"
-                           class="w-full rounded-xl border border-slate-700 bg-slate-800/80 px-4 py-3 text-sm text-slate-100 placeholder-slate-500 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/40 transition-all">
+                           class="field">
                     <div x-show="openA && filteredA.length > 0" x-cloak
-                         class="absolute z-50 mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 shadow-xl chooser-dropdown">
+                         class="absolute z-50 mt-1 w-full popover chooser-dropdown">
                         <template x-for="coin in filteredA" :key="coin.slug">
                             <button type="button" @click="selectA(coin)"
                                     class="flex items-center gap-2.5 w-full px-3 py-2.5 text-left text-sm hover:bg-slate-800 transition"
@@ -30,7 +30,7 @@
                                 <img :src="coin.image" :alt="coin.name" class="h-6 w-6 rounded-full shrink-0" loading="lazy"
                                      onerror="this.style.display='none'">
                                 <span x-text="coin.name" class="font-medium"></span>
-                                <span x-text="coin.symbol" class="text-[11px] text-slate-500 uppercase ml-1"></span>
+                                <span x-text="coin.symbol" class="text-xs text-slate-500 uppercase ml-1"></span>
                             </button>
                         </template>
                     </div>
@@ -54,9 +54,9 @@
                     <input type="text" x-model="searchB" @focus="openB = true" @click.outside="openB = false"
                            @keydown.escape="openB = false"
                            placeholder="{{ __('compare.search_placeholder') }}"
-                           class="w-full rounded-xl border border-slate-700 bg-slate-800/80 px-4 py-3 text-sm text-slate-100 placeholder-slate-500 outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500/40 transition-all">
+                           class="field field-violet">
                     <div x-show="openB && filteredB.length > 0" x-cloak
-                         class="absolute z-50 mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 shadow-xl chooser-dropdown">
+                         class="absolute z-50 mt-1 w-full popover chooser-dropdown">
                         <template x-for="coin in filteredB" :key="coin.slug">
                             <button type="button" @click="selectB(coin)"
                                     class="flex items-center gap-2.5 w-full px-3 py-2.5 text-left text-sm hover:bg-slate-800 transition"
@@ -64,7 +64,7 @@
                                 <img :src="coin.image" :alt="coin.name" class="h-6 w-6 rounded-full shrink-0" loading="lazy"
                                      onerror="this.style.display='none'">
                                 <span x-text="coin.name" class="font-medium"></span>
-                                <span x-text="coin.symbol" class="text-[11px] text-slate-500 uppercase ml-1"></span>
+                                <span x-text="coin.symbol" class="text-xs text-slate-500 uppercase ml-1"></span>
                             </button>
                         </template>
                     </div>
@@ -77,12 +77,10 @@
             </div>
         </div>
 
-        <button @click="go()"
-                :disabled="!selectedA || !selectedB || selectedA?.slug === selectedB?.slug"
-                :class="(!selectedA || !selectedB || selectedA?.slug === selectedB?.slug) ? 'opacity-40 cursor-not-allowed' : 'hover:bg-blue-500 shadow-lg shadow-blue-500/20 hover:shadow-blue-500/30'"
-                class="w-full rounded-xl bg-blue-600 py-3.5 text-sm font-bold text-white transition-all">
+        <x-ui.button size="lg" class="w-full" @click="go()"
+                     x-bind:disabled="!selectedA || !selectedB || selectedA?.slug === selectedB?.slug">
             {{ __('compare.go') }} →
-        </button>
+        </x-ui.button>
 
         <p x-show="selectedA && selectedB && selectedA?.slug === selectedB?.slug" x-cloak
            class="text-center text-xs text-red-400 mt-2">

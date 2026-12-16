@@ -19,14 +19,14 @@
 --}}
 @props(['variant' => 'blog', 'autoPublished' => false])
 
-<div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-slate-500">
+<div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-ink-faint">
     @if($variant === 'news')
-        <span class="flex items-center gap-1.5"><span class="text-emerald-500">✓</span> {{ __('trust.ai_real_reporting') }}</span>
+        <span class="flex items-center gap-1.5"><x-ui.icon name="check" class="h-3.5 w-3.5 text-up" /> {{ __('trust.ai_real_reporting') }}</span>
     @elseif($autoPublished)
-        <span class="flex items-center gap-1.5"><span class="text-emerald-500">✓</span> {{ __('trust.ai_auto_published') }}</span>
+        <span class="flex items-center gap-1.5"><x-ui.icon name="check" class="h-3.5 w-3.5 text-up" /> {{ __('trust.ai_auto_published') }}</span>
     @else
-        <span class="flex items-center gap-1.5"><span class="text-emerald-500">✓</span> {{ __('trust.human_reviewed') }}</span>
+        <span class="flex items-center gap-1.5"><x-ui.icon name="check" class="h-3.5 w-3.5 text-up" /> {{ __('trust.human_reviewed') }}</span>
     @endif
-    <span class="flex items-center gap-1.5"><span class="text-emerald-500">✓</span> {{ __('trust.educational_only') }}</span>
-    <span class="flex items-center gap-1.5"><span class="text-emerald-500">✓</span> {{ __('trust.transparent') }}</span>
+    <span class="flex items-center gap-1.5"><x-ui.icon name="check" class="h-3.5 w-3.5 text-up" /> {{ __('trust.educational_only') }}</span>
+    <span class="flex items-center gap-1.5"><x-ui.icon name="check" class="h-3.5 w-3.5 text-up" /> {{ __('trust.transparent') }}</span>
 </div>

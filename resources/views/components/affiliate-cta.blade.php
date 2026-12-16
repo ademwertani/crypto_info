@@ -25,7 +25,7 @@
             >
                 <span class="min-w-0">
                     <span class="block text-sm font-semibold text-white truncate">{{ $exchange->name }}</span>
-                    <span class="block text-[11px] text-slate-500 truncate">{{ __('platforms.best_for_label') }}: {{ $exchange->best_for }}</span>
+                    <span class="block text-xs text-slate-500 truncate">{{ __('platforms.best_for_label') }}: {{ $exchange->best_for }}</span>
                 </span>
                 <span class="shrink-0 text-xs font-semibold text-blue-400 {{ $isRtl ? 'rtl-flip' : '' }}" aria-hidden="true">→</span>
             </x-affiliate-link>
@@ -47,7 +47,7 @@
             >
                 <span class="min-w-0">
                     <span class="block text-sm font-semibold text-white truncate">{{ $exchange->name }}</span>
-                    <span class="block text-[11px] text-slate-500 truncate">{{ __('platforms.best_for_label') }}: {{ $exchange->best_for }}</span>
+                    <span class="block text-xs text-slate-500 truncate">{{ __('platforms.best_for_label') }}: {{ $exchange->best_for }}</span>
                 </span>
                 <span class="shrink-0 text-xs font-semibold text-blue-400 {{ $isRtl ? 'rtl-flip' : '' }}" aria-hidden="true">→</span>
             </x-affiliate-link>

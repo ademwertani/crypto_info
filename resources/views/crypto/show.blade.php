@@ -7,12 +7,7 @@
 {{-- ── Main column ──────────────────────────────────────────────────────── --}}
 <div class="min-w-0">
 
-    {{-- Breadcrumb --}}
-    <nav class="mb-4 flex items-center gap-2 text-sm text-slate-500" aria-label="Breadcrumb">
-        <a href="{{ route('crypto.index') }}" class="hover:text-white transition">Market</a>
-        <span aria-hidden="true">/</span>
-        <span class="text-slate-300">{{ $crypto->name }}</span>
-    </nav>
+    <x-ui.breadcrumbs home="Market" :current="$crypto->name" class="mb-5" />
 
     {{-- Header: name + live price --}}
     <div class="mb-6 flex flex-wrap items-start gap-4"
@@ -28,31 +23,28 @@
             <div>
                 <div class="flex items-center gap-2">
                     <h1 class="text-2xl font-extrabold text-white">{{ e($crypto->name) }}</h1>
-                    <span class="rounded-md bg-slate-800 px-2 py-0.5 text-xs font-bold text-slate-400 uppercase">{{ e($crypto->symbol) }}</span>
+                    <x-ui.badge class="uppercase">{{ $crypto->symbol }}</x-ui.badge>
                     @if($crypto->market_cap_rank)
-                        <span class="rounded-md bg-blue-950/50 border border-blue-800/30 px-2 py-0.5 text-xs font-semibold text-blue-400">#{{ $crypto->market_cap_rank }}</span>
+                        <x-ui.badge tone="accent">#{{ $crypto->market_cap_rank }}</x-ui.badge>
                     @endif
                     <x-watchlist-star :crypto-id="$crypto->id" :favorited="$isFavorited" size="h-5 w-5" />
                 </div>
                 <div class="flex items-center gap-3 mt-1">
                     {{-- Binance connected indicator --}}
                     <span x-show="$store.liveprices.binanceConnected" x-cloak
-                          class="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-400">
-                        <span class="relative flex h-1.5 w-1.5">
-                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                            <span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500"></span>
-                        </span>
+                          class="inline-flex items-center gap-2 text-2xs font-semibold text-emerald-400">
+                        <span class="live-dot" aria-hidden="true"></span>
                         Live · Binance
                     </span>
                     <a href="{{ route('crypto.compare', ['slugA' => $crypto->slug, 'slugB' => 'bitcoin']) }}"
-                       class="text-[10px] text-slate-500 hover:text-blue-400 transition">⚖️ Compare</a>
+                       class="text-2xs text-slate-500 hover:text-blue-400 transition">⚖️ Compare</a>
                 </div>
             </div>
         </div>
 
         {{-- Live price block --}}
         <div class="ml-auto text-right">
-            <p class="text-4xl font-black text-white tabular-nums transition-all"
+            <p class="figure rounded-lg text-4xl font-bold"
                :class="flashClass"
                x-text="formattedPrice">
             </p>
@@ -72,9 +64,9 @@
 
     {{-- Left the top 250: say so, or the last known price looks live --}}
     @if ($crypto->is_active === false)
-    <p class="mb-6 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200" role="note">
+    <x-ui.alert tone="warn" role="note" class="mb-6">
         {{ __('crypto.inactive_notice', ['date' => $crypto->updated_at?->translatedFormat('j F Y') ?? '—']) }}
-    </p>
+    </x-ui.alert>
     @endif
 
     {{-- Compare actions --}}
@@ -103,11 +95,11 @@
     {{-- AI explanation. When none is stored yet, the browser asks for one
          after the page has loaded; the card disappears if there is none. --}}
     @if ($aiExplanation || $requestExplanation)
-    <div class="mb-6 rounded-xl border border-blue-800/40 bg-blue-950/30 p-4" id="ai-analysis"
+    <div class="card mb-6 border-s-2 border-s-violet p-4" id="ai-analysis"
         @if ($requestExplanation)
             x-data="aiExplanation('{{ route('api.coins.explanation', $crypto->slug, false) }}')" x-show="! failed"
         @endif>
-        <p class="mb-1 text-xs font-semibold uppercase tracking-wider text-blue-400">AI Analysis</p>
+        <p class="label mb-1 text-violet">AI Analysis</p>
         @if ($aiExplanation)
         <p class="text-sm text-slate-300 leading-relaxed">{{ $aiExplanation['text'] }}</p>
         @else
@@ -128,7 +120,7 @@
             {{-- Chart type toggle --}}
             <div class="flex rounded-lg overflow-hidden border border-slate-700 text-xs">
                 <button id="type-area" onclick="setChartType('area')"
-                        class="px-3 py-1.5 bg-blue-600 text-white font-medium transition">{{ __('chart.area') }}</button>
+                        class="px-3 py-1.5 bg-accent-strong text-on-accent font-medium transition">{{ __('chart.area') }}</button>
                 <button id="type-candle" onclick="setChartType('candle')"
                         class="px-3 py-1.5 text-slate-400 hover:bg-slate-700 hover:text-white transition">{{ __('chart.candle') }}</button>
             </div>
@@ -368,18 +360,19 @@ let priceChart, volChart, priceSeries, candleSeries, volSeries;
 let currentType = 'area';
 let currentTf   = '1W';
 let chartRetry  = null;
+let shownHistory = { prices: [], volumes: [], candles: [] };
 
 // Not a top-level const: it reads LightweightCharts.CrosshairMode, and
 // LightweightCharts only exists once coin-chart.js's deferred module has
 // run — this function is only ever called from inside initCharts(), which
 // itself only runs after the "lightweight-charts-ready" event.
 function chartOpts() {
+    const { options, line } = chartTheme();
     return {
-        layout:    { background: { color: '#0f172a' }, textColor: '#64748b' },
-        grid:      { vertLines: { color: '#1e293b' }, horzLines: { color: '#1e293b' } },
+        ...options,
         crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
-        rightPriceScale: { borderColor: '#1e293b', scaleMargins: { top: 0.1, bottom: 0 } },
-        timeScale: { borderColor: '#1e293b', timeVisible: true, secondsVisible: false },
+        rightPriceScale: { borderColor: line, scaleMargins: { top: 0.1, bottom: 0 } },
+        timeScale: { borderColor: line, timeVisible: true, secondsVisible: false },
         handleScroll: { mouseWheel: true, pressedMouseMove: true },
         handleScale:  { mouseWheel: true, pinch: true },
     };
@@ -388,6 +381,7 @@ function chartOpts() {
 function initCharts() {
     const priceEl = document.getElementById('price-chart');
     const volEl   = document.getElementById('vol-chart');
+    const { options, line, accent } = chartTheme();
 
     priceChart = LightweightCharts.createChart(priceEl, {
         ...chartOpts(),
@@ -395,14 +389,13 @@ function initCharts() {
     });
 
     volChart = LightweightCharts.createChart(volEl, {
-        layout:    { background: { color: '#0f172a' }, textColor: '#64748b' },
-        grid:      { vertLines: { color: '#1e293b' }, horzLines: { color: '#0f172a' } },
+        ...options,
         rightPriceScale: {
-            borderColor: '#1e293b',
+            borderColor: line,
             scaleMargins: { top: 0.05, bottom: 0 },
             drawTicks: false,
         },
-        timeScale: { borderColor: '#1e293b', timeVisible: false, visible: false },
+        timeScale: { borderColor: line, timeVisible: false, visible: false },
         crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
         width:  volEl.clientWidth,
         height: 80,
@@ -418,22 +411,10 @@ function initCharts() {
         if (range) priceChart.timeScale().setVisibleLogicalRange(range);
     });
 
-    priceSeries = priceChart.addAreaSeries({
-        lineColor:   '#3b82f6',
-        topColor:    'rgba(59,130,246,0.18)',
-        bottomColor: 'rgba(59,130,246,0)',
-        lineWidth: 2,
-    });
-
-    candleSeries = priceChart.addCandlestickSeries({
-        upColor:   '#10b981', downColor: '#ef4444',
-        borderUpColor: '#10b981', borderDownColor: '#ef4444',
-        wickUpColor: '#10b981', wickDownColor: '#ef4444',
-    });
-    candleSeries.applyOptions({ visible: false });
-
-    volSeries = volChart.addHistogramSeries({
-        color:    '#3b82f6',
+    priceSeries  = priceChart.addAreaSeries({ lineWidth: 2 });
+    candleSeries = priceChart.addCandlestickSeries({ visible: false });
+    volSeries    = volChart.addHistogramSeries({
+        color:    accent,
         priceFormat: { type: 'volume' },
     });
 
@@ -510,30 +491,37 @@ async function setTimeframe(tf) {
 
     document.getElementById('chart-note').textContent = note;
 
-    if (type === 'area') {
-        priceSeries.setData(history.prices);
-        // Update line color based on overall change
-        const up = (history.prices.at(-1)?.value ?? 0) >= (history.prices[0]?.value ?? 0);
-        priceSeries.applyOptions({
-            lineColor:   up ? '#10b981' : '#ef4444',
-            topColor:    up ? 'rgba(16,185,129,0.15)' : 'rgba(239,68,68,0.1)',
-            bottomColor: 'rgba(0,0,0,0)',
-        });
-    } else {
-        candleSeries.setData(history.candles);
-    }
-
-    volSeries.setData(history.volumes.map(({ time, value, up }) => ({
-        time, value, color: up ? 'rgba(16,185,129,0.4)' : 'rgba(239,68,68,0.4)',
-    })));
+    shownHistory = history;
+    drawHistory();
     priceChart.timeScale().fitContent();
     volChart.timeScale().fitContent();
 }
 
+/** Puts the loaded history on the charts, in the colours of the current theme. */
+function drawHistory() {
+    const { prices, volumes, candles } = shownHistory;
+    const { up, down } = chartTheme();
+
+    if (currentType === 'area') {
+        priceSeries.setData(prices);
+        // Green or red for the whole period, not for the last move
+        const color = (prices.at(-1)?.value ?? 0) >= (prices[0]?.value ?? 0) ? up : down;
+        priceSeries.applyOptions({ lineColor: color, topColor: fade(color, 0.16), bottomColor: fade(color, 0) });
+    } else {
+        candleSeries.setData(candles);
+        candleSeries.applyOptions({
+            upColor: up, borderUpColor: up, wickUpColor: up,
+            downColor: down, borderDownColor: down, wickDownColor: down,
+        });
+    }
+
+    volSeries.setData(volumes.map(({ time, value, up: rose }) => ({ time, value, color: fade(rose ? up : down, 0.4) })));
+}
+
 function setChartType(type) {
     currentType = type;
-    document.getElementById('type-area').className   = type === 'area'   ? 'px-3 py-1.5 bg-blue-600 text-white font-medium transition' : 'px-3 py-1.5 text-slate-400 hover:bg-slate-700 hover:text-white transition';
-    document.getElementById('type-candle').className = type === 'candle' ? 'px-3 py-1.5 bg-blue-600 text-white font-medium transition' : 'px-3 py-1.5 text-slate-400 hover:bg-slate-700 hover:text-white transition';
+    document.getElementById('type-area').className   = type === 'area'   ? 'px-3 py-1.5 bg-accent-strong text-on-accent font-medium transition' : 'px-3 py-1.5 text-slate-400 hover:bg-slate-700 hover:text-white transition';
+    document.getElementById('type-candle').className = type === 'candle' ? 'px-3 py-1.5 bg-accent-strong text-on-accent font-medium transition' : 'px-3 py-1.5 text-slate-400 hover:bg-slate-700 hover:text-white transition';
     priceSeries.applyOptions({ visible: type === 'area' });
     candleSeries.applyOptions({ visible: type === 'candle' });
     setTimeframe(currentTf);
@@ -552,6 +540,13 @@ function pushLiveTick(price) {
 window.addEventListener('lightweight-charts-ready', () => {
     initCharts();
     setTimeframe('1W');
+
+    window.addEventListener('theme-changed', () => {
+        const { options } = chartTheme();
+        priceChart.applyOptions(options);
+        volChart.applyOptions(options);
+        drawHistory();
+    });
 
     // Push Binance live ticks into the chart
     (function watchLiveTicks() {

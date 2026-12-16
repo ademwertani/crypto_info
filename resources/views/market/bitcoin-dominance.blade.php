@@ -4,13 +4,7 @@
 <div class="max-w-4xl mx-auto">
 
     {{-- Breadcrumb --}}
-    <nav class="text-xs text-slate-500 mb-6" aria-label="Breadcrumb">
-        <ol class="flex items-center gap-1.5">
-            <li><a href="{{ route('crypto.index') }}" class="hover:text-white transition">Home</a></li>
-            <li aria-hidden="true">/</li>
-            <li class="text-slate-300">Bitcoin Dominance</li>
-        </ol>
-    </nav>
+    <x-ui.breadcrumbs current="Bitcoin Dominance" />
 
     @php
         $btcD    = (float)($stats['btc_dominance'] ?? 0);
@@ -29,21 +23,21 @@
     {{-- Main stat cards --}}
     <div class="grid sm:grid-cols-3 gap-4 mb-6">
         <div class="glass rounded-2xl p-6 text-center border-orange-500/10">
-            <p class="text-[11px] uppercase tracking-wider text-slate-500 mb-2">BTC Dominance</p>
+            <p class="text-xs uppercase tracking-wider text-slate-500 mb-2">BTC Dominance</p>
             <p class="text-5xl font-black text-orange-400 tabular-nums">{{ $btcD ? number_format($btcD, 1).'%' : '—' }}</p>
             @if($btcMcap)
                 <p class="text-xs text-slate-500 mt-2">${{ number_format((float)$btcMcap->market_cap / 1e9, 1) }}B market cap</p>
             @endif
         </div>
         <div class="glass rounded-2xl p-6 text-center">
-            <p class="text-[11px] uppercase tracking-wider text-slate-500 mb-2">ETH Dominance</p>
+            <p class="text-xs uppercase tracking-wider text-slate-500 mb-2">ETH Dominance</p>
             <p class="text-5xl font-black text-blue-400 tabular-nums">{{ $ethD ? number_format($ethD, 1).'%' : '—' }}</p>
             @if($ethMcap)
                 <p class="text-xs text-slate-500 mt-2">${{ number_format((float)$ethMcap->market_cap / 1e9, 1) }}B market cap</p>
             @endif
         </div>
         <div class="glass rounded-2xl p-6 text-center">
-            <p class="text-[11px] uppercase tracking-wider text-slate-500 mb-2">Others (Altcoins)</p>
+            <p class="text-xs uppercase tracking-wider text-slate-500 mb-2">Others (Altcoins)</p>
             <p class="text-5xl font-black text-slate-300 tabular-nums">{{ $btcD ? number_format($otherD, 1).'%' : '—' }}</p>
             <p class="text-xs text-slate-500 mt-2">Total market: {{ $mcap }}</p>
         </div>
@@ -74,7 +68,7 @@
         <div class="overflow-x-auto">
             <table class="w-full text-sm">
                 <thead>
-                    <tr class="text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-800/60">
+                    <tr class="text-2xs uppercase tracking-wider text-slate-500 border-b border-slate-800/60">
                         <th class="px-5 py-2.5 text-right w-8">#</th>
                         <th class="px-5 py-2.5 text-left">Coin</th>
                         <th class="px-5 py-2.5 text-right">Price</th>
@@ -91,7 +85,7 @@
                         $chg       = (float)($coin->price_change_percentage_24h_in_currency ?? 0);
                     @endphp
                     <tr class="hover:bg-slate-800/30 transition-colors">
-                        <td class="px-5 py-3 text-right text-slate-500 font-mono text-xs">{{ $coin->market_cap_rank }}</td>
+                        <td class="px-5 py-3 text-right text-ink-faint text-xs tabular-nums">{{ $coin->market_cap_rank }}</td>
                         <td class="px-5 py-3">
                             <a href="{{ route('crypto.show', $coin->slug) }}" class="flex items-center gap-3 group">
                                 @if($coin->image_url)

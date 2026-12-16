@@ -8,7 +8,7 @@
 @extends('layouts.app')
 
 @section('content')
-    <div class="mb-6">
+    <div class="mx-auto mb-6 max-w-3xl">
         @include('partials.content-disclaimer')
     </div>
 

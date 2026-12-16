@@ -8,10 +8,7 @@
 <section class="mt-10" aria-labelledby="home-today-news-heading">
     <div class="mb-4 flex items-end justify-between gap-4">
         <h2 id="home-today-news-heading" class="text-xl font-bold text-white flex items-center gap-2">
-            <span class="relative flex h-2 w-2">
-                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-            </span>
+            <span class="live-dot" aria-hidden="true"></span>
             {{ __('home.today_news') }}
         </h2>
         <a href="{{ route('news.today') }}" class="text-xs font-medium text-blue-400 hover:underline shrink-0">{{ __('home.view_all') }} →</a>

@@ -2,13 +2,7 @@
 @section('content')
 
 <div class="max-w-3xl mx-auto">
-    <nav class="text-xs text-slate-500 mb-6" aria-label="Breadcrumb">
-        <ol class="flex items-center gap-1.5">
-            <li><a href="{{ route('crypto.index') }}" class="hover:text-white transition">{{ __('privacy.breadcrumb_home') }}</a></li>
-            <li aria-hidden="true">/</li>
-            <li class="text-slate-300">{{ __('privacy.page_title') }}</li>
-        </ol>
-    </nav>
+    <x-ui.breadcrumbs :current="__('privacy.page_title')" />
 
     <div class="mb-8">
         <h1 class="text-3xl font-extrabold text-white mb-2">{{ __('privacy.page_title') }}</h1>

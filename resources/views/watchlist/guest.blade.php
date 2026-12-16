@@ -10,12 +10,12 @@
     <h1 class="text-2xl font-extrabold text-white mb-2">{{ __('watchlist.guest_title') }}</h1>
     <p class="text-slate-400 mb-8">{{ __('watchlist.guest_subtitle') }}</p>
     <div class="flex items-center justify-center gap-3 flex-wrap">
-        <a href="{{ route('register') }}" class="rounded-lg bg-blue-600 px-6 py-2.5 text-sm font-bold text-white hover:bg-blue-500 transition">
+        <x-ui.button :href="route('register')">
             {{ __('watchlist.guest_register_btn') }}
-        </a>
-        <a href="{{ route('login') }}" class="rounded-lg border border-slate-700 px-6 py-2.5 text-sm font-semibold text-slate-300 hover:border-slate-500 hover:text-white transition">
+        </x-ui.button>
+        <x-ui.button :href="route('login')" variant="secondary">
             {{ __('auth.login_link') }}
-        </a>
+        </x-ui.button>
     </div>
 </div>
 

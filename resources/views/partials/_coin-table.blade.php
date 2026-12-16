@@ -2,7 +2,7 @@
 <div class="overflow-x-auto rounded-xl border border-slate-800">
     <table class="w-full text-sm">
         <thead>
-            <tr class="border-b border-slate-800 bg-slate-900/60 text-xs uppercase tracking-wider text-slate-500">
+            <tr class="border-b border-slate-800 bg-slate-900/60 text-2xs uppercase tracking-wider text-slate-500">
                 <th class="px-4 py-3 text-right w-12">#</th>
                 <th class="px-4 py-3 text-left">Name</th>
                 <th class="px-4 py-3 text-right">Price</th>
@@ -17,7 +17,7 @@
             <tr class="hover:bg-slate-800/40 transition-colors cursor-pointer"
                 onclick="window.location='{{ route('crypto.show', $coin->slug) }}'">
 
-                <td class="px-4 py-3.5 text-right text-slate-500 font-mono text-xs">{{ $coin->market_cap_rank ?? '—' }}</td>
+                <td class="px-4 py-3.5 text-right text-ink-faint text-xs tabular-nums">{{ $coin->market_cap_rank ?? '—' }}</td>
 
                 <td class="px-4 py-3.5">
                     <a href="{{ route('crypto.show', $coin->slug) }}" class="flex items-center gap-3" onclick="event.stopPropagation()">

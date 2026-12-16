@@ -3,13 +3,7 @@
 
 <div class="max-w-3xl mx-auto prose-invert">
 
-    <nav class="text-xs text-slate-500 mb-6" aria-label="Breadcrumb">
-        <ol class="flex items-center gap-1.5">
-            <li><a href="{{ route('crypto.index') }}" class="hover:text-white transition">Home</a></li>
-            <li aria-hidden="true">/</li>
-            <li class="text-slate-300">About Us</li>
-        </ol>
-    </nav>
+    <x-ui.breadcrumbs current="About Us" />
 
     <div class="mb-8">
         <h1 class="text-3xl font-extrabold text-white mb-2">About CryptoInfo</h1>
@@ -37,7 +31,7 @@
                     ['5', 'Market Signals', 'Price, volume, dominance, Fear & Greed, trends'],
                 ] as [$val, $title, $desc])
                 <div class="flex gap-3">
-                    <div class="shrink-0 text-2xl font-black text-blue-400 w-14 text-right tabular-nums">{{ $val }}</div>
+                    <div class="figure w-20 shrink-0 whitespace-nowrap text-xl font-bold text-accent">{{ $val }}</div>
                     <div>
                         <p class="font-semibold text-white text-sm">{{ $title }}</p>
                         <p class="text-xs text-slate-500 mt-0.5">{{ $desc }}</p>
@@ -51,12 +45,12 @@
             <h2 class="text-lg font-bold text-white mb-3">Data Sources</h2>
             <div class="space-y-3">
                 @foreach([
-                    ['CoinGecko API', 'https://www.coingecko.com', 'Market prices, market caps, volumes, circulating supply, all-time highs, price change percentages, coin metadata.', 'text-emerald-400'],
-                    ['Alternative.me', 'https://alternative.me', 'Crypto Fear & Greed Index — daily sentiment scoring based on volatility, momentum, social media, surveys, dominance and trends.', 'text-orange-400'],
-                    ['Laravel Reverb', null, 'WebSocket server that broadcasts live price updates to connected browsers the moment new data is fetched.', 'text-blue-400'],
-                ] as [$name, $url, $desc, $color])
+                    ['CoinGecko API', 'https://www.coingecko.com', 'Market prices, market caps, volumes, circulating supply, all-time highs, price change percentages, coin metadata.', 'text-up', 'bg-up'],
+                    ['Alternative.me', 'https://alternative.me', 'Crypto Fear & Greed Index — daily sentiment scoring based on volatility, momentum, social media, surveys, dominance and trends.', 'text-btc', 'bg-btc'],
+                    ['Laravel Reverb', null, 'WebSocket server that broadcasts live price updates to connected browsers the moment new data is fetched.', 'text-accent', 'bg-accent'],
+                ] as [$name, $url, $desc, $color, $bar])
                 <div class="flex gap-3 text-sm">
-                    <div class="shrink-0 w-1 rounded-full {{ str_replace('text-', 'bg-', $color) }}"></div>
+                    <div class="shrink-0 w-1 rounded-full {{ $bar }}"></div>
                     <div>
                         <p class="font-semibold text-slate-200">
                             @if($url)

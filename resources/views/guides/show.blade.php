@@ -5,23 +5,15 @@
 <div class="max-w-3xl mx-auto">
 
     @if($isPreview ?? false)
-        <div class="mb-6 rounded-lg border border-amber-500/30 bg-amber-950/20 px-4 py-3 text-sm text-amber-300" role="status">
+        <x-ui.alert tone="warn" class="mb-6">
             <strong>Preview</strong> — status: {{ $moneyPage->status }}. This page is not live; only you can see this.
-        </div>
+        </x-ui.alert>
     @endif
 
-    <nav class="text-xs text-slate-500 mb-6" aria-label="Breadcrumb">
-        <ol class="flex items-center gap-1.5">
-            <li><a href="{{ route('crypto.index') }}" class="hover:text-white transition">Home</a></li>
-            <li aria-hidden="true">/</li>
-            <li class="text-slate-300 truncate max-w-[16rem]">{{ $moneyPage->h1 }}</li>
-        </ol>
-    </nav>
+    <x-ui.breadcrumbs :current="$moneyPage->h1" />
 
     <div class="mb-5">
-        <span class="mb-3 inline-block rounded-md bg-blue-950/50 border border-blue-800/30 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-blue-400">
-            {{ str_replace('_', ' ', $moneyPage->type) }}
-        </span>
+        <x-ui.badge tone="violet" class="mb-3">{{ str_replace('_', ' ', $moneyPage->type) }}</x-ui.badge>
         <h1 class="text-3xl font-extrabold text-white mb-2 leading-tight">{{ $moneyPage->h1 }}</h1>
         <p class="text-xs text-slate-500">
             @if($moneyPage->author){{ $moneyPage->author }} &nbsp;·&nbsp; @endif
@@ -60,7 +52,7 @@
                 :network="$cta['network'] ?? 'other'"
                 :placement="$cta['placement'] ?? 'guide_cta'"
                 :coin="$cta['coin'] ?? null"
-                class="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-blue-500 transition"
+                class="btn btn-primary"
             >{{ $cta['label'] }} ↗</x-affiliate-link>
             @endif
         @endforeach

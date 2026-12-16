@@ -333,12 +333,16 @@ Alpine.store('theme', {
     toggle() {
         this.dark = !this.dark;
         localStorage.setItem('theme', this.dark ? 'dark' : 'light');
-        document.documentElement.classList.toggle('dark', this.dark);
-        document.documentElement.classList.toggle('light', !this.dark);
+        this.init();
+        // The charts draw on a canvas: they have to repaint themselves.
+        globalThis.dispatchEvent(new Event('theme-changed'));
     },
     init() {
-        document.documentElement.classList.toggle('dark', this.dark);
-        document.documentElement.classList.toggle('light', !this.dark);
+        const page = document.documentElement;
+        page.classList.toggle('dark', this.dark);
+        page.classList.toggle('light', !this.dark);
+        document.querySelector('meta[name="theme-color"]')
+            ?.setAttribute('content', getComputedStyle(page).getPropertyValue('--canvas').trim());
     },
 });
 

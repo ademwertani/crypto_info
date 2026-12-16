@@ -4,15 +4,7 @@
 <div class="max-w-6xl mx-auto">
 
     {{-- Breadcrumb --}}
-    <nav class="text-xs text-slate-500 mb-5" aria-label="Breadcrumb">
-        <ol class="flex items-center gap-1.5">
-            <li><a href="{{ route('crypto.index') }}" class="hover:text-white transition">Home</a></li>
-            <li aria-hidden="true">/</li>
-            <li><a href="{{ route('crypto.compare.chooser') }}" class="hover:text-white transition">Compare</a></li>
-            <li aria-hidden="true">/</li>
-            <li class="text-slate-300">{{ $coinA->name }} vs {{ $coinB->name }}</li>
-        </ol>
-    </nav>
+    <x-ui.breadcrumbs :trail="['Compare' => route('crypto.compare.chooser')]" :current="$coinA->name.' vs '.$coinB->name" class="mb-5" />
 
     {{-- Inline coin chooser --}}
     <div class="glass rounded-xl px-4 py-3 mb-6 animate-fade-in"
@@ -24,9 +16,9 @@
                 <label for="inline-coin-a" class="sr-only">First coin</label>
                 <input id="inline-coin-a" type="text" x-model="searchA" @focus="openA = true" @click.outside="openA = false"
                        placeholder="{{ $coinA->name }}" aria-autocomplete="list" aria-controls="dropdown-a"
-                       class="w-full rounded-lg border border-blue-700/50 bg-slate-800/60 px-3 py-1.5 text-sm text-slate-100 placeholder-slate-400 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/30 transition-all">
+                       class="field">
                 <div id="dropdown-a" x-show="openA && filteredA.length > 0" x-cloak
-                     class="absolute z-50 mt-1 w-56 rounded-xl border border-slate-700 bg-slate-900 shadow-xl chooser-dropdown">
+                     class="absolute z-50 mt-1 w-56 popover chooser-dropdown">
                     <template x-for="coin in filteredA" :key="coin.slug">
                         <button type="button" @click="selectA(coin)"
                                 class="flex items-center gap-2 w-full px-3 py-2 text-left text-xs hover:bg-slate-800 text-slate-300 transition">
@@ -44,9 +36,9 @@
                 <label for="inline-coin-b" class="sr-only">Second coin</label>
                 <input id="inline-coin-b" type="text" x-model="searchB" @focus="openB = true" @click.outside="openB = false"
                        placeholder="{{ $coinB->name }}" aria-autocomplete="list" aria-controls="dropdown-b"
-                       class="w-full rounded-lg border border-purple-700/50 bg-slate-800/60 px-3 py-1.5 text-sm text-slate-100 placeholder-slate-400 outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500/30 transition-all">
+                       class="field field-violet">
                 <div id="dropdown-b" x-show="openB && filteredB.length > 0" x-cloak
-                     class="absolute z-50 mt-1 w-56 rounded-xl border border-slate-700 bg-slate-900 shadow-xl chooser-dropdown">
+                     class="absolute z-50 mt-1 w-56 popover chooser-dropdown">
                     <template x-for="coin in filteredB" :key="coin.slug">
                         <button type="button" @click="selectB(coin)"
                                 class="flex items-center gap-2 w-full px-3 py-2 text-left text-xs hover:bg-slate-800 text-slate-300 transition">
@@ -58,11 +50,10 @@
                 </div>
             </div>
 
-            <button @click="go()"
-                    :disabled="(!selectedA && !searchA) || (!selectedB && !searchB)"
-                    class="shrink-0 rounded-lg bg-blue-600 px-4 py-1.5 text-xs font-bold text-white hover:bg-blue-500 transition disabled:opacity-40">
+            <x-ui.button class="shrink-0" @click="go()"
+                         x-bind:disabled="(!selectedA && !searchA) || (!selectedB && !searchB)">
                 Compare →
-            </button>
+            </x-ui.button>
         </div>
     </div>
 
@@ -105,7 +96,7 @@
                     <span class="ml-auto text-xs font-semibold text-slate-500 bg-slate-800 rounded px-1.5 py-0.5">#{{ $a->market_cap_rank }}</span>
                 @endif
             </div>
-            <p class="text-3xl font-black text-white tabular-nums mb-1" :class="flashA" x-text="priceA"></p>
+            <p class="figure mb-1 rounded-lg text-3xl font-bold" :class="flashA" x-text="priceA"></p>
             <p class="text-sm font-semibold tabular-nums" :class="chgColorA" x-text="chgLabelA"></p>
             <p class="text-xs text-slate-500 mt-1">24h change</p>
         </div>
@@ -124,7 +115,7 @@
                     <span class="ml-auto text-xs font-semibold text-slate-500 bg-slate-800 rounded px-1.5 py-0.5">#{{ $b->market_cap_rank }}</span>
                 @endif
             </div>
-            <p class="text-3xl font-black text-white tabular-nums mb-1" :class="flashB" x-text="priceB"></p>
+            <p class="figure mb-1 rounded-lg text-3xl font-bold" :class="flashB" x-text="priceB"></p>
             <p class="text-sm font-semibold tabular-nums" :class="chgColorB" x-text="chgLabelB"></p>
             <p class="text-xs text-slate-500 mt-1">24h change</p>
         </div>
@@ -139,7 +130,7 @@
             {{-- Mode toggle --}}
             <div class="flex rounded-lg overflow-hidden border border-slate-700 text-xs">
                 <button id="mode-overlay" onclick="setMode('overlay')"
-                        class="px-3 py-1.5 bg-blue-600 text-white font-medium transition">
+                        class="px-3 py-1.5 bg-accent-strong text-on-accent font-medium transition">
                     {{ __('compare.overlay') }}
                 </button>
                 <button id="mode-dual" onclick="setMode('dual')"
@@ -193,7 +184,7 @@
         <div class="overflow-x-auto">
             <table class="w-full text-sm">
                 <thead>
-                    <tr class="text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-800/50">
+                    <tr class="text-2xs uppercase tracking-wider text-slate-500 border-b border-slate-800/50">
                         <th class="px-5 py-2.5 text-left w-40">{{ __('compare.metric') }}</th>
                         <th class="px-5 py-2.5 text-right text-blue-400">{{ $a->name }}</th>
                         <th class="px-5 py-2.5 text-right text-purple-400">{{ $b->name }}</th>
@@ -277,13 +268,13 @@
                         <td class="px-5 py-3 text-right font-semibold tabular-nums {{ $row['classA'] }}">
                             {{ $row['valA'] }}
                             @if(($row['winner']??null) === 'A')
-                                <span class="ml-1.5 inline-flex items-center rounded bg-emerald-900/50 px-1.5 py-0.5 text-[9px] font-bold text-emerald-400 border border-emerald-800/40">{{ __('compare.better') }}</span>
+                                <x-ui.badge tone="up" class="ms-1.5">{{ __('compare.better') }}</x-ui.badge>
                             @endif
                         </td>
                         <td class="px-5 py-3 text-right font-semibold tabular-nums {{ $row['classB'] }}">
                             {{ $row['valB'] }}
                             @if(($row['winner']??null) === 'B')
-                                <span class="ml-1.5 inline-flex items-center rounded bg-emerald-900/50 px-1.5 py-0.5 text-[9px] font-bold text-emerald-400 border border-emerald-800/40">{{ __('compare.better') }}</span>
+                                <x-ui.badge tone="up" class="ms-1.5">{{ __('compare.better') }}</x-ui.badge>
                             @endif
                         </td>
                         <td class="px-5 py-3 text-right text-xs">
@@ -400,32 +391,19 @@ let chartRetry  = null;
 
 function initCompareChart() {
     const el = document.getElementById('compare-chart');
+    const { options, line } = chartTheme();
     cmpChart = LightweightCharts.createChart(el, {
-        layout:    { background: { color: '#0f172a' }, textColor: '#64748b' },
-        grid:      { vertLines: { color: '#1e293b' }, horzLines: { color: '#1e293b' } },
+        ...options,
         crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
-        rightPriceScale: { borderColor: '#1e293b' },
-        leftPriceScale:  { visible: false, borderColor: '#1e293b' },
-        timeScale: { borderColor: '#1e293b', timeVisible: true, secondsVisible: false },
+        leftPriceScale: { visible: false, borderColor: line },
+        timeScale: { borderColor: line, timeVisible: true, secondsVisible: false },
         width:  el.clientWidth,
         height: 380,
     });
 
-    seriesA = cmpChart.addAreaSeries({
-        lineColor:   '#3b82f6',
-        topColor:    'rgba(59,130,246,0.15)',
-        bottomColor: 'rgba(59,130,246,0)',
-        lineWidth: 2,
-        title: '{{ $a->symbol }}',
-    });
-
-    seriesB = cmpChart.addAreaSeries({
-        lineColor:   '#a855f7',
-        topColor:    'rgba(168,85,247,0.1)',
-        bottomColor: 'rgba(168,85,247,0)',
-        lineWidth: 2,
-        title: '{{ $b->symbol }}',
-    });
+    seriesA = cmpChart.addAreaSeries({ lineWidth: 2, title: '{{ $a->symbol }}' });
+    seriesB = cmpChart.addAreaSeries({ lineWidth: 2, title: '{{ $b->symbol }}' });
+    paintSeries();
 
     // Crosshair info
     cmpChart.subscribeCrosshairMove(param => {
@@ -458,6 +436,13 @@ function initCompareChart() {
     });
 
     new ResizeObserver(() => cmpChart.applyOptions({ width: el.clientWidth })).observe(el);
+}
+
+/** First coin in blue, second in violet, as in the legend and the table. */
+function paintSeries() {
+    const { accent, violet } = chartTheme();
+    seriesA.applyOptions({ lineColor: accent, topColor: fade(accent, 0.15), bottomColor: fade(accent, 0) });
+    seriesB.applyOptions({ lineColor: violet, topColor: fade(violet, 0.1), bottomColor: fade(violet, 0) });
 }
 
 async function loadChartData() {
@@ -509,10 +494,10 @@ async function loadChartData() {
 function setMode(mode) {
     currentMode = mode;
     document.getElementById('mode-overlay').className = mode === 'overlay'
-        ? 'px-3 py-1.5 bg-blue-600 text-white font-medium transition'
+        ? 'px-3 py-1.5 bg-accent-strong text-on-accent font-medium transition'
         : 'px-3 py-1.5 text-slate-400 hover:bg-slate-700 hover:text-white transition';
     document.getElementById('mode-dual').className = mode === 'dual'
-        ? 'px-3 py-1.5 bg-blue-600 text-white font-medium transition'
+        ? 'px-3 py-1.5 bg-accent-strong text-on-accent font-medium transition'
         : 'px-3 py-1.5 text-slate-400 hover:bg-slate-700 hover:text-white transition';
     loadChartData();
 }
@@ -532,6 +517,11 @@ function setTf(tf) {
 window.addEventListener('lightweight-charts-ready', () => {
     initCompareChart();
     loadChartData();
+
+    window.addEventListener('theme-changed', () => {
+        cmpChart.applyOptions(chartTheme().options);
+        paintSeries();
+    });
 }, { once: true });
 
 function coinChooser(allCoins) {
