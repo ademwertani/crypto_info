@@ -1,8 +1,5 @@
 @php
     $isRtl = app()->getLocale() === 'ar';
-    // Long-form content pages — the newsletter popup never auto-arms itself
-    // on these while on mobile (see resources/js/app.js Alpine.store('newsletterPopup')).
-    $isArticlePage = request()->routeIs(['blog.show', 'news.show', 'guides.show']);
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}"
@@ -88,12 +85,15 @@
     </style>
     @endif
 
+    {{-- Google AdSense — site verification and ads. Same publisher ID as public/ads.txt --}}
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8794687578753451"
+         crossorigin="anonymous"></script>
+
     @stack('head')
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased"
       x-data="{ mobileMenuOpen: false }"
-      x-init="$store.liveprices.init(); $store.consent.init();
-              @js(session('newsletter_sent', false)) ? $store.newsletterPopup.subscribed() : $store.newsletterPopup.init(@js($isArticlePage))">
+      x-init="$store.liveprices.init(); $store.consent.init()">
 
 {{-- Cointraffic — Unified code (loads all activated ad formats) --}}
 
@@ -494,7 +494,6 @@
 </footer>
 
 <x-cookie-consent />
-<x-newsletter-popup />
 <x-analytics />
 
 @stack('scripts')
