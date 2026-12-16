@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\Cryptocurrency;
 use App\Services\CoinExplanationService;
+use App\Services\HomeMarketService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -106,6 +107,16 @@ class CoinController extends Controller
         );
 
         return response()->json(['data' => $data]);
+    }
+
+    /** Every tracked coin, largest first, as [slug, name, symbol, 24h change, logo]. */
+    public function tracked(HomeMarketService $market): JsonResponse
+    {
+        return response()->json($market->coins()->map(fn (Cryptocurrency $coin): array => [
+            $coin->slug, $coin->name, strtoupper($coin->symbol),
+            $coin->price_change_percentage_24h_in_currency === null ? null : round($market->change($coin), 2),
+            $coin->displayImageUrl(),
+        ])->values(), 200, ['Cache-Control' => 'public, max-age=60'], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
     }
 
     public function trending(): JsonResponse

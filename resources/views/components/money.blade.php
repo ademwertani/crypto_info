@@ -14,4 +14,5 @@
     $amount /= $divisor;
     $decimals = $short ? max(0, 2 - (int) floor(log10(max(1, $amount)))) : 2;
 @endphp
-<bdi dir="ltr">{{ $amount > 0 ? '$'.number_format($amount, $decimals).$unit : '—' }}</bdi>
+@php $text = $amount > 0 ? '$'.number_format($amount, $decimals).$unit : '—'; @endphp
+@if (app()->getLocale() === 'ar')<bdi dir="ltr">{{ $text }}</bdi>@else{{ $text }}@endif

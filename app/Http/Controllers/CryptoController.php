@@ -104,7 +104,7 @@ class CryptoController extends Controller
             ['path' => $request->url(), 'query' => $request->query()]
         );
 
-        $seo = SeoService::forHome();
+        $seo = SeoService::forHome($page === 1 ? $items->take(10) : null);
         $stats = ($page === 1) ? $gms->getGlobalStats() : [];
         $homeSections = ($page === 1) ? $this->homeSections() : [];
         $watchlistedIds = $this->watchlistedIdsFor($request, $items->pluck('id'));

@@ -19,4 +19,6 @@ Route::middleware(['throttle:60,1'])->group(function () {
     Route::get('/gainers',  [CoinController::class, 'gainers'])->name('api.gainers');
     Route::get('/losers',   [CoinController::class, 'losers'])->name('api.losers');
     Route::get('/trending', [CoinController::class, 'trending'])->name('api.trending');
+    // For the search and the strip of coins of the homepage.
+    Route::get('/tracked-coins', [CoinController::class, 'tracked'])->name('api.tracked');
 });

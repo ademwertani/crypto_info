@@ -136,6 +136,7 @@
     "footer.guides":      "Guides",
     "footer.compare_platforms": "Compare Platforms",
     "footer.about":       "About Us",
+    "footer.contact":     "Contact",
     "footer.advertise":   "Advertise",
     "footer.privacy":     "Privacy",
     "footer.terms":       "Terms",
@@ -563,5 +564,16 @@
     "privacy.rights_how_body": "Rectification and erasure are self-service (see above). For access, portability, or objection requests, contact us using the details below — we will respond within one month, as required by GDPR Art. 12(3).",
 
     "privacy.contact_title": "10. Contact Us",
-    "privacy.contact_body": "For any question about this Privacy Policy or to exercise your data rights, contact us at:"
+    "privacy.contact_body": "For any question about this Privacy Policy or to exercise your data rights, contact us at:",
+
+    "contact.title": "Contact us",
+    "contact.intro": "One address for everything about CryptoInfo.",
+    "contact.questions_title": "Questions and wrong figures",
+    "contact.questions_text": "Something unclear, a price that looks wrong, a bug: tell us which page and, if you can, which coin.",
+    "contact.data_title": "Your data",
+    "contact.data_text": "To see, correct or delete what we hold about you, write to the same address.",
+    "contact.data_link": "Details are in the :link.",
+    "contact.ads_title": "Advertising",
+    "contact.ads_text": "For an ad or a partnership, use the form: it asks for what we need to answer.",
+    "contact.ads_link": "Go to the advertising page"
 }

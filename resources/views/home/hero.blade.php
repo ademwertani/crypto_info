@@ -38,10 +38,11 @@
 
             <p class="hero-intro">{{ $coins->isEmpty() ? __('footer.tagline') : __('home.intro', ['count' => $coins->count()]) }}</p>
 
-            <form class="hero-search" method="GET" action="{{ route('crypto.index') }}" role="search" data-coin-search>
+            <form class="hero-search" method="GET" action="{{ route('crypto.index') }}" role="search" data-coin-search
+                  toolname="show_price_table" tooldescription="Shows the visitor the price table of the tracked cryptocurrencies whose name or symbol matches." toolautosubmit>
                 <label for="hero-search" class="sr-only">{{ __('home.search_label') }}</label>
                 <x-ui.icon name="search" class="hero-search-icon" />
-                <input id="hero-search" type="search" name="search" placeholder="{{ __('home.search_placeholder') }}" autocomplete="off" enterkeyhint="search">
+                <input id="hero-search" type="search" name="search" toolparamdescription="Name or symbol of a cryptocurrency, whole or in part" placeholder="{{ __('home.search_placeholder') }}" autocomplete="off" enterkeyhint="search">
                 <x-ui.button type="submit">{{ __('common.search') }}</x-ui.button>
                 <ul id="hero-results" class="popover hero-results" role="listbox" aria-label="{{ __('home.search_label') }}" hidden></ul>
                 <p class="popover hero-results hero-no-result" role="status" data-empty="{{ __('home.search_empty') }}" hidden></p>
@@ -71,10 +72,3 @@
         </button>
     </div>
 </section>
-
-{{-- The tracked coins, for the search and for the strip of the market panel: slug, name, symbol, 24h change, logo. --}}
-<script type="application/json" id="tracked-coins">{!! json_encode($coins->map(fn ($coin): array => [
-    $coin->slug, $coin->name, strtoupper($coin->symbol),
-    $coin->price_change_percentage_24h_in_currency === null ? null : round($market->change($coin), 2),
-    $coin->displayImageUrl(),
-])->values(), JSON_HEX_TAG | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>

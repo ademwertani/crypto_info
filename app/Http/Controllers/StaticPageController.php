@@ -17,6 +17,23 @@ class StaticPageController extends Controller
         return view('pages.about', compact('seo'));
     }
 
+    public function contact(): View
+    {
+        $seo = new SeoService;
+        $seo->title = 'Contact CryptoInfo';
+        $seo->description = 'How to reach the CryptoInfo team: questions, wrong figures, privacy requests and advertising.';
+        $seo->canonical = route('pages.contact');
+        $seo->jsonld = [
+            '@context' => 'https://schema.org',
+            '@type' => 'ContactPage',
+            'name' => $seo->title,
+            'url' => $seo->canonical,
+            'mainEntity' => SeoService::organization(),
+        ];
+
+        return view('pages.contact', ['seo' => $seo, 'email' => config('services.organization.email')]);
+    }
+
     public function privacy(): View
     {
         $seo = new SeoService();

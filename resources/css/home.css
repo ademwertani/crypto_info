@@ -308,7 +308,8 @@
     .coins :is(td, tbody th) { block-size: 4rem; padding-inline: 0.5rem; border-block-end: 1px solid var(--line); font-variant-numeric: tabular-nums; }
     .coins .col-name { text-align: start; }
     .coins .col-star { inline-size: 2.25rem; padding-inline: 0; }
-    .coins .col-star button { margin-inline-start: -0.4375rem; padding: 0.5rem; }
+    .coins .star svg { inline-size: 1.125rem; block-size: 1.125rem; }
+    .coins .star button { margin-inline-start: -0.4375rem; padding: 0.5rem; }
     .coins tbody tr { cursor: pointer; }
     .coins tbody tr:hover { background-color: color-mix(in oklab, var(--raised) 55%, transparent); }
     .coins :is(.col-rank, .col-1h, .col-7d, .col-cap, .col-volume, .col-chart, .col-compare) { display: none; }
@@ -320,6 +321,7 @@
     .coins tr:hover .coin-name { color: var(--accent); }
     .coin-sub { overflow: hidden; text-overflow: ellipsis; color: var(--ink-faint); font-size: 0.75rem; font-weight: 500; line-height: 1rem; white-space: nowrap; }
     .coin-price { color: var(--ink); font-family: var(--display); font-size: 0.9375rem; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; }
+    .sparkline path { fill: currentColor; fill-opacity: 0.1; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
     .coins .sparkline { inline-size: 7rem; block-size: 2.25rem; margin-inline-start: auto; }
     .coins .col-cap, .coins .col-volume { color: var(--ink-soft); white-space: nowrap; }
     .coins .col-rank { color: var(--ink-faint); font-size: 0.8125rem; }

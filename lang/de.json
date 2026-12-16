@@ -136,6 +136,7 @@
     "footer.guides":      "Anleitungen",
     "footer.compare_platforms": "Plattformen vergleichen",
     "footer.about":       "Über uns",
+    "footer.contact":     "Kontakt",
     "footer.advertise":   "Werbung",
     "footer.privacy":     "Datenschutz",
     "footer.terms":       "AGB",
@@ -563,5 +564,16 @@
     "privacy.rights_how_body": "Berichtigung und Löschung erfolgen im Selbstbedienungsverfahren (siehe oben). Für Anfragen zu Auskunft, Übertragbarkeit oder Widerspruch kontaktieren Sie uns über die unten stehenden Angaben — wir antworten innerhalb eines Monats, wie in Art. 12(3) DSGVO vorgeschrieben.",
 
     "privacy.contact_title": "10. Kontakt",
-    "privacy.contact_body": "Bei Fragen zu dieser Datenschutzerklärung oder zur Ausübung Ihrer Datenrechte kontaktieren Sie uns unter:"
+    "privacy.contact_body": "Bei Fragen zu dieser Datenschutzerklärung oder zur Ausübung Ihrer Datenrechte kontaktieren Sie uns unter:",
+
+    "contact.title": "Kontakt aufnehmen",
+    "contact.intro": "Eine Adresse für alles rund um CryptoInfo.",
+    "contact.questions_title": "Fragen und falsche Zahlen",
+    "contact.questions_text": "Etwas ist unklar, ein Preis wirkt falsch, ein Fehler tritt auf: Nennen Sie uns die Seite und möglichst die Kryptowährung.",
+    "contact.data_title": "Ihre Daten",
+    "contact.data_text": "Um Ihre Daten einzusehen, zu berichtigen oder löschen zu lassen, schreiben Sie an dieselbe Adresse.",
+    "contact.data_link": "Einzelheiten finden Sie hier: :link.",
+    "contact.ads_title": "Werbung",
+    "contact.ads_text": "Für eine Anzeige oder Partnerschaft nutzen Sie das Formular: Es fragt ab, was wir für eine Antwort brauchen.",
+    "contact.ads_link": "Zur Werbeseite"
 }

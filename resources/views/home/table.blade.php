@@ -24,10 +24,10 @@
         @foreach ($cryptos as $coin)
         <tr class="coin-row" data-live-price :class="flashClass"
             x-data="priceRow('{{ $coin->slug }}', {{ (float) $coin->current_price }}, {{ (float) $coin->price_change_percentage_24h_in_currency }})">
-            <td class="col-star"><x-watchlist-star :crypto-id="$coin->id" :favorited="in_array($coin->id, $watchlistedIds)" size="h-[1.125rem] w-[1.125rem]" /></td>
+            <td class="col-star"><x-watchlist-star :crypto-id="$coin->id" :favorited="in_array($coin->id, $watchlistedIds)" :size="null" /></td>
             <td class="col-rank num">{{ $coin->market_cap_rank ?? '—' }}</td>
             <th scope="row" class="col-name">
-                <a href="{{ route('crypto.show', $coin->slug) }}" class="coin-link">
+                <a href="{{ route('crypto.show', $coin->slug, false) }}" class="coin-link">
                     <x-coin-logo :coin="$coin" :size="32" />
                     <span>
                         <span class="coin-name">{{ $coin->name }}</span>
@@ -44,7 +44,7 @@
             <td class="col-chart num"><x-sparkline :prices="$coin->sparkline_7d" :change="$coin->price_change_percentage_7d_in_currency" /></td>
             <td class="col-compare num">
                 @if ($coin->slug !== 'bitcoin')
-                <a href="{{ route('crypto.compare', ['slugA' => $coin->slug, 'slugB' => 'bitcoin']) }}" class="text-link" aria-label="{{ $coin->name }} {{ __('btn.compare_btc') }}">{{ __('compare.vs') }} BTC</a>
+                <a href="{{ route('crypto.compare', ['slugA' => $coin->slug, 'slugB' => 'bitcoin'], false) }}" class="text-link" aria-label="{{ $coin->name }} {{ __('btn.compare_btc') }}">{{ __('compare.vs') }} BTC</a>
                 @endif
             </td>
         </tr>

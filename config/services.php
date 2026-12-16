@@ -52,6 +52,16 @@ return [
         'verification' => env('SEARCH_CONSOLE_VERIFICATION'),
     ],
 
+    'organization' => [
+        // Public: shown on /contact and in the structured data. The address
+        // that receives the advertising requests is a separate setting, below.
+        'email' => env('CONTACT_EMAIL') ?: 'contact@cryptoinfo.business',
+
+        // Our own pages elsewhere (X, LinkedIn, Crunchbase...), separated by
+        // commas. Tells search engines and AI agents they are the same company.
+        'same_as' => array_values(array_filter(array_map('trim', explode(',', (string) env('ORGANIZATION_PROFILES'))))),
+    ],
+
     'advertise' => [
         // Placeholder until the real contact@ mailbox exists — see the
         // "action manuelle semaine 3" note in the Advertise module spec.

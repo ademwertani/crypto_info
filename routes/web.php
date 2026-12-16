@@ -15,16 +15,16 @@ use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\StaticPageController;
 use App\Http\Controllers\SubscriberController;
 use App\Http\Controllers\WatchlistController;
+use App\Http\Middleware\AgentReady;
 use App\Models\Redirect;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/lang/{locale}', [LocaleController::class, 'switch'])
     ->where('locale', 'en|fr|ar|es|de|pt')
     ->name('locale.switch');
 
-Route::get('/', [CryptoController::class, 'index'])->name('crypto.index');
+Route::get('/', [CryptoController::class, 'index'])->middleware(AgentReady::class)->name('crypto.index');
 
 Route::get('/currencies/{slug}', [CryptoController::class, 'show'])
     ->where('slug', '[a-z0-9\-]+')
@@ -81,6 +81,7 @@ Route::get('/guides/{moneyPage:slug}/preview', [MoneyPageController::class, 'pre
     ->name('guides.preview');
 
 Route::get('/about', [StaticPageController::class, 'about'])->name('pages.about');
+Route::get('/contact', [StaticPageController::class, 'contact'])->name('pages.contact');
 Route::get('/privacy-policy', [StaticPageController::class, 'privacy'])->name('pages.privacy');
 Route::get('/terms-of-service', [StaticPageController::class, 'terms'])->name('pages.terms');
 
@@ -161,9 +162,3 @@ Route::post('/watchlist/reorder', [WatchlistController::class, 'reorder'])
     ->name('watchlist.reorder');
 
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
-
-Route::get('/robots.txt', fn () => Response::make(
-    "User-agent: *\nDisallow: /lang/\nDisallow: /api/\nSitemap: ".url('/sitemap.xml')."\n",
-    200,
-    ['Content-Type' => 'text/plain']
-));

@@ -1,0 +1,64 @@
+[
+    {
+        "name": "search_coins",
+        "title": "Search cryptocurrencies",
+        "description": "Finds the cryptocurrencies tracked by CryptoInfo (about 250, the largest by market cap) whose name or symbol matches. Returns up to 10 coins with their id, price in US dollars and 24-hour change.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "query": { "type": "string", "description": "Name or symbol, whole or in part, such as \"sol\" or \"Bitcoin\"." }
+            },
+            "required": ["query"],
+            "additionalProperties": false
+        },
+        "annotations": { "readOnlyHint": true }
+    },
+    {
+        "name": "get_coin",
+        "title": "Get one cryptocurrency",
+        "description": "Returns the market data of one tracked cryptocurrency: price, changes over 1 hour, 24 hours and 7 days, market cap, volume, supply and all-time high.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "coin": { "type": "string", "description": "Id, symbol or full name, such as \"bitcoin\" or \"BTC\"." }
+            },
+            "required": ["coin"],
+            "additionalProperties": false
+        },
+        "annotations": { "readOnlyHint": true }
+    },
+    {
+        "name": "list_coins",
+        "title": "Rank cryptocurrencies",
+        "description": "Ranks the tracked cryptocurrencies by market cap, by 24-hour gain, by 24-hour loss or by 24-hour trading volume.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "sort": { "type": "string", "enum": ["market_cap", "gainers", "losers", "volume"], "default": "market_cap", "description": "What to rank by." },
+                "limit": { "type": "integer", "minimum": 1, "maximum": 50, "default": 10, "description": "How many coins to return." }
+            },
+            "additionalProperties": false
+        },
+        "annotations": { "readOnlyHint": true }
+    },
+    {
+        "name": "get_market_overview",
+        "title": "Get the state of the market",
+        "description": "Returns the global crypto market cap and volume, the shares of Bitcoin and Ethereum, the Fear & Greed Index, and how many tracked coins are up or down over 24 hours.",
+        "inputSchema": { "type": "object", "additionalProperties": false },
+        "annotations": { "readOnlyHint": true }
+    },
+    {
+        "name": "get_latest_news",
+        "title": "Get the latest news",
+        "description": "Returns the latest cryptocurrency news published on CryptoInfo, newest first: title, summary, date and link.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "limit": { "type": "integer", "minimum": 1, "maximum": 10, "default": 5, "description": "How many articles to return." }
+            },
+            "additionalProperties": false
+        },
+        "annotations": { "readOnlyHint": true }
+    }
+]

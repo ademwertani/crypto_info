@@ -41,7 +41,7 @@ class HomeMarketService
     {
         return $this->coins ??= collect(Cache::remember('home_market_coins', self::CACHE_SECONDS, fn (): array => DB::table('cryptocurrencies')
             ->select([
-                'id', 'name', 'symbol', 'slug', 'image_url', 'current_price', 'market_cap', 'total_volume',
+                'id', 'name', 'symbol', 'slug', 'image_url', 'current_price', 'market_cap', 'market_cap_rank', 'total_volume',
                 'price_change_percentage_24h_in_currency', 'ath', 'ath_change_percentage', 'updated_at',
             ])
             ->where('is_active', true)

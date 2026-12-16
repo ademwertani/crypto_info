@@ -136,6 +136,7 @@
     "footer.guides":      "Guías",
     "footer.compare_platforms": "Comparar plataformas",
     "footer.about":       "Sobre nosotros",
+    "footer.contact":     "Contacto",
     "footer.advertise":   "Publicidad",
     "footer.privacy":     "Privacidad",
     "footer.terms":       "Términos",
@@ -563,5 +564,16 @@
     "privacy.rights_how_body": "La rectificación y la eliminación son autoservicio (ver arriba). Para solicitudes de acceso, portabilidad u oposición, contáctanos con los datos siguientes — responderemos en el plazo de un mes, según exige el art. 12(3) del RGPD.",
 
     "privacy.contact_title": "10. Contáctanos",
-    "privacy.contact_body": "Para cualquier pregunta sobre esta política de privacidad o para ejercer tus derechos sobre tus datos, contáctanos en:"
+    "privacy.contact_body": "Para cualquier pregunta sobre esta política de privacidad o para ejercer tus derechos sobre tus datos, contáctanos en:",
+
+    "contact.title": "Contáctanos",
+    "contact.intro": "Una sola dirección para todo lo relacionado con CryptoInfo.",
+    "contact.questions_title": "Preguntas y cifras erróneas",
+    "contact.questions_text": "Algo poco claro, un precio que parece incorrecto, un fallo: dinos en qué página y, si puedes, en qué criptomoneda.",
+    "contact.data_title": "Tus datos",
+    "contact.data_text": "Para ver, corregir o borrar lo que tenemos sobre ti, escribe a la misma dirección.",
+    "contact.data_link": "Los detalles están aquí: :link.",
+    "contact.ads_title": "Publicidad",
+    "contact.ads_text": "Para un anuncio o una colaboración, usa el formulario: pide lo que necesitamos para responder.",
+    "contact.ads_link": "Ir a la página de publicidad"
 }

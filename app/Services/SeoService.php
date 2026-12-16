@@ -7,6 +7,7 @@ use App\Models\Cryptocurrency;
 use App\Models\MoneyPage;
 use App\Models\News;
 use App\Models\NewsPost;
+use Illuminate\Support\Collection;
 
 class SeoService
 {
@@ -33,7 +34,31 @@ class SeoService
     /** @var array{label: string, url: string}|null */
     public ?array $breadcrumbParent = null;
 
-    public static function forHome(): self
+    /**
+     * Who publishes the site. The profiles of sameAs come from the .env file:
+     * only list accounts that really are ours.
+     *
+     * @return array<string, mixed>
+     */
+    public static function organization(): array
+    {
+        $email = config('services.organization.email');
+
+        return array_filter([
+            '@type' => 'Organization',
+            '@id' => url('/#organization'),
+            'name' => 'CryptoInfo',
+            'url' => url('/'),
+            'logo' => ['@type' => 'ImageObject', 'url' => url('/images/og-default.svg')],
+            'description' => 'CryptoInfo publishes live cryptocurrency prices, market data, news and beginner guides, free of charge.',
+            'email' => $email,
+            'contactPoint' => ['@type' => 'ContactPoint', 'contactType' => 'customer support', 'email' => $email, 'url' => route('pages.contact')],
+            'sameAs' => config('services.organization.same_as'),
+        ]);
+    }
+
+    /** @param Collection<int, Cryptocurrency>|null $coins The coins at the top of the price table. */
+    public static function forHome(?Collection $coins = null): self
     {
         $seo = new self;
         $seo->title = 'Live Cryptocurrency Prices, Market Cap & Volume | CryptoInfo';
@@ -50,27 +75,51 @@ class SeoService
             'de' => url('/lang/de'),
             'pt' => url('/lang/pt'),
         ];
-        $seo->jsonld = [
-            '@context' => 'https://schema.org',
-            '@type' => 'WebSite',
-            'name' => 'CryptoInfo',
-            'url' => url('/'),
-            'description' => $seo->description,
-            'publisher' => [
-                '@type' => 'Organization',
+        $seo->jsonld = ['@context' => 'https://schema.org', '@graph' => array_values(array_filter([
+            self::organization(),
+            [
+                '@type' => 'WebSite',
+                '@id' => url('/#website'),
                 'name' => 'CryptoInfo',
                 'url' => url('/'),
-                'logo' => [
-                    '@type' => 'ImageObject',
-                    'url' => url('/images/og-default.svg'),
+                'description' => $seo->description,
+                'publisher' => ['@id' => url('/#organization')],
+                'potentialAction' => [
+                    '@type' => 'SearchAction',
+                    'target' => url('/?search={search_term_string}'),
+                    'query-input' => 'required name=search_term_string',
                 ],
             ],
-            'potentialAction' => [
-                '@type' => 'SearchAction',
-                'target' => url('/?search={search_term_string}'),
-                'query-input' => 'required name=search_term_string',
+            [
+                '@type' => 'CollectionPage',
+                '@id' => url('/#webpage'),
+                'name' => $seo->title,
+                'url' => url('/'),
+                'inLanguage' => $seo->locale,
+                'isPartOf' => ['@id' => url('/#website')],
+                'about' => ['@id' => url('/#service')],
             ],
-        ];
+            [
+                '@type' => 'WebApplication',
+                '@id' => url('/#service'),
+                'name' => 'CryptoInfo',
+                'url' => url('/'),
+                'description' => 'Live cryptocurrency prices, rankings, comparisons, news and guides.',
+                'applicationCategory' => 'FinanceApplication',
+                'operatingSystem' => 'Any',
+                'isAccessibleForFree' => true,
+                'offers' => ['@type' => 'Offer', 'price' => 0, 'priceCurrency' => 'USD'],
+                'provider' => ['@id' => url('/#organization')],
+            ],
+            $coins?->isNotEmpty() ? [
+                '@type' => 'ItemList',
+                'name' => 'Largest cryptocurrencies by market cap',
+                'itemListOrder' => 'https://schema.org/ItemListOrderDescending',
+                'itemListElement' => $coins->values()->map(fn (Cryptocurrency $coin, int $i): array => [
+                    '@type' => 'ListItem', 'position' => $i + 1, 'name' => $coin->name, 'url' => route('crypto.show', $coin->slug),
+                ])->all(),
+            ] : null,
+        ]))];
 
         return $seo;
     }

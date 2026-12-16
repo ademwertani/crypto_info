@@ -65,6 +65,7 @@ class SitemapController extends Controller
             ->add(Url::create(route('news.today'))->setPriority(0.7)->setChangeFrequency(Url::CHANGE_FREQUENCY_HOURLY))
             ->add(Url::create(route('news.archive'))->setPriority(0.5)->setChangeFrequency(Url::CHANGE_FREQUENCY_WEEKLY))
             ->add(Url::create(route('pages.about'))->setPriority(0.5)->setChangeFrequency(Url::CHANGE_FREQUENCY_MONTHLY))
+            ->add(Url::create(route('pages.contact'))->setPriority(0.5)->setChangeFrequency(Url::CHANGE_FREQUENCY_YEARLY))
             ->add(Url::create(route('advertise.show'))->setPriority(0.5)->setChangeFrequency(Url::CHANGE_FREQUENCY_MONTHLY))
             ->add(Url::create(route('pages.privacy'))->setPriority(0.2)->setChangeFrequency(Url::CHANGE_FREQUENCY_YEARLY))
             ->add(Url::create(route('pages.terms'))->setPriority(0.2)->setChangeFrequency(Url::CHANGE_FREQUENCY_YEARLY));

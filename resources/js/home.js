@@ -3,8 +3,20 @@
 
 const rightToLeft = document.documentElement.dir === 'rtl';
 
-/** [slug, name, symbol, 24h change, logo] for each tracked coin, largest first. */
-const coins = JSON.parse(document.getElementById('tracked-coins')?.textContent ?? '[]');
+/**
+ * [slug, name, symbol, 24h change, logo] for each tracked coin, largest first.
+ * Fetched when the visitor reaches for the search or the strip: most never
+ * do, and the list weighs as much as a third of the page.
+ */
+let coins = [], loading = null;
+
+function loadCoins() {
+    loading ??= fetch('/api/tracked-coins').then(response => response.ok ? response.json() : []).catch(() => []).then(list => {
+        coins = list;
+        if (!list.length) loading = null;
+    });
+    return loading;
+}
 
 /** Same markup as resources/views/components/change.blade.php. */
 function changeFigure(change) {
@@ -60,15 +72,17 @@ function suggest(form) {
 
     function show(open) {
         const words = input.value.trim().toLowerCase(), found = open && words ? find(words) : [];
+        if (open && !coins.length) loadCoins().then(() => { if (coins.length && document.activeElement === input) show(true); });
         list.replaceChildren(...found.map(option));
         list.hidden = found.length === 0;
-        empty.hidden = !(open && words && found.length === 0);
+        empty.hidden = !(open && words && coins.length && found.length === 0);
         empty.textContent = empty.hidden ? '' : empty.dataset.empty;
         input.setAttribute('aria-expanded', String(!list.hidden));
         choose(-1);
     }
 
     show(false);
+    form.addEventListener('pointerenter', loadCoins, { once: true });
     input.addEventListener('input', () => show(true));
     input.addEventListener('focus', () => show(true));
     form.addEventListener('focusout', event => { if (!form.contains(event.relatedTarget)) show(false); });
@@ -95,6 +109,7 @@ function explain(strip) {
     const cursor = strip.querySelector('[data-pulse-cursor]'), note = strip.parentElement.querySelector('[data-pulse-note]'), text = note.textContent;
 
     function point(event) {
+        if (!coins.length) loadCoins();
         const box = strip.getBoundingClientRect(), along = (event.clientX - box.left) / box.width;
         const index = Math.floor((rightToLeft ? 1 - along : along) * coins.length), coin = coins[index];
         if (!coin) return;

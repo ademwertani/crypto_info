@@ -12,6 +12,8 @@
 
 @if ($value === null)
 <span class="text-ink-faint">—</span>
+@elseif ($live)
+<span {{ $attributes->merge(['class' => "change {$tone}"]) }} :class="changeTone"><span class="sr-only" x-text="changeSign">{{ $sign }}</span><span x-text="changeLabel">{{ number_format(abs($num), 2) }}%</span></span>
 @else
-<span {{ $attributes->merge(['class' => "change {$tone}"]) }} @if ($live) :class="changeTone" @endif><span class="sr-only" @if ($live) x-text="changeSign" @endif>{{ $sign }}</span><span @if ($live) x-text="changeLabel" @endif>{{ number_format(abs($num), 2) }}%</span></span>
+<span {{ $attributes->merge(['class' => "change {$tone}"]) }}><span class="sr-only">{{ $sign }}</span>{{ number_format(abs($num), 2) }}%</span>
 @endif

@@ -106,6 +106,7 @@
         [route('guides.index'),      __('footer.guides'),            $is('guides.*')],
         [route('platforms.compare'), __('footer.compare_platforms'), $is('platforms.compare')],
         [route('pages.about'),       __('footer.about'),             $is('pages.about')],
+        [route('pages.contact'),     __('footer.contact'),           $is('pages.contact')],
         [route('advertise.show'),    __('footer.advertise'),         $is('advertise.show')],
     ];
     $legalLinks = [
@@ -296,6 +297,7 @@
         ],
         __('footer.company') => [
             [route('pages.about'),    __('footer.about')],
+            [route('pages.contact'),  __('footer.contact')],
             [route('advertise.show'), __('footer.advertise')],
             [route('pages.privacy'),  __('footer.privacy')],
             [route('pages.terms'),    __('footer.terms')],

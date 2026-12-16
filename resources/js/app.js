@@ -2,6 +2,7 @@ import Alpine from 'alpinejs';
 import Echo from 'laravel-echo';
 import Pusher from 'pusher-js';
 import { SLUG_TO_BINANCE } from './binance-pairs';
+import './webmcp';
 
 globalThis.Alpine = Alpine;
 globalThis.Pusher  = Pusher;
@@ -408,16 +409,25 @@ Alpine.store('liveprices', {
 // unlike those it's identical everywhere it appears. Optimistic: the star
 // flips immediately on click and only rolls back if the request actually
 // fails (free-plan limit, network error, ...).
-Alpine.data('watchlistStar', (cryptoId, initialFavorited, isAuthenticated, genericErrorMessage) => ({
+const starTexts = document.getElementById('star-texts')?.dataset ?? {};
+
+Alpine.data('watchlistStar', (cryptoId, initialFavorited) => ({
     favorited: initialFavorited,
     pending: false,
-    errorMessage: '',
-    _errorTimer: null,
+
+    // The attributes of the <button>, the same for every star.
+    button: {
+        '@click.stop.prevent'() { this.toggle(); },
+        ':disabled'() { return this.pending; },
+        ':aria-pressed'() { return String(this.favorited); },
+        ':aria-label'() { return this.favorited ? starTexts.remove : starTexts.add; },
+        ':title'() { return starTexts.title; },
+    },
 
     toggle() {
         if (this.pending) return;
 
-        if (!isAuthenticated) {
+        if (!starTexts.member) {
             window.location.href = '/register';
             return;
         }
@@ -454,9 +464,13 @@ Alpine.data('watchlistStar', (cryptoId, initialFavorited, isAuthenticated, gener
     },
 
     _showError(message) {
-        this.errorMessage = message || genericErrorMessage;
-        clearTimeout(this._errorTimer);
-        this._errorTimer = setTimeout(() => { this.errorMessage = ''; }, 3500);
+        this.$root.querySelector('[role=alert]')?.remove();
+        const note = document.createElement('span');
+        note.className = 'popover star-error';
+        note.role = 'alert';
+        note.textContent = message || starTexts.error;
+        this.$root.append(note);
+        setTimeout(() => note.remove(), 3500);
     },
 }));
 
